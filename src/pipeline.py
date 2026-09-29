@@ -1,7 +1,8 @@
 """LedgerLens pipeline CLI.
 
-Selects metrics for one company's last 3 fiscal years, prints them,
-and saves candidates + selected values to PostgreSQL.
+Selects metrics for one company's last 3 fiscal years, runs validation checks,
+prints everything, and saves candidates, selected values and validation results
+to PostgreSQL.
 
 Usage:
     python src/pipeline.py --ticker AAPL
@@ -20,7 +21,8 @@ import companies
 import db
 import sec_client
 from candidates import list_candidates
-from selection import select
+from selection import SELECTED, select
+from validation import run_all_checks
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +64,13 @@ def run_company(ticker, n_years=3, refresh=False):
             results.append({"ticker": ticker, "fiscal_year": filing["fiscal_year"],
                             "metric": metric_name, **choice})
 
+    validations = []
+    for filing in filings:
+        values = {r["metric"]: r["value"] for r in results
+                  if r["fiscal_year"] == filing["fiscal_year"] and r["status"] == SELECTED}
+        for check in run_all_checks(values):
+            validations.append({"fiscal_year": filing["fiscal_year"], **check})
+
     return {
         "cik": cik,
         "ticker": ticker,
@@ -70,11 +79,12 @@ def run_company(ticker, n_years=3, refresh=False):
         "filings": filings,
         "results": results,
         "candidates_by_key": candidates_by_key,
+        "validations": validations,
     }
 
 
 def save_company_run(run):
-    """Save one company's filings, candidates and selected values in a single transaction."""
+    """Save one company's filings, candidates, values and checks in a single transaction."""
     with db.get_connection() as conn:
         company_id = db.upsert_company(conn, run["cik"], run["ticker"], run["name"], run["sector"])
         filing_id_by_year = {f["fiscal_year"]: db.upsert_filing(conn, company_id, f)
@@ -91,7 +101,9 @@ def save_company_run(run):
                                "filing_id": filing_id_by_year[r["fiscal_year"]],
                                "is_derived": False})
 
-        db.replace_company_results(conn, company_id, candidate_rows, value_rows)
+        validation_rows = [{**v, "company_id": company_id} for v in run["validations"]]
+
+        db.replace_company_results(conn, company_id, candidate_rows, value_rows, validation_rows)
 
 
 def print_results(run, show_candidates=None):
@@ -103,6 +115,11 @@ def print_results(run, show_candidates=None):
     print("\nReasons:")
     for r in run["results"]:
         print(f"  FY{r['fiscal_year']} {r['metric']:<20} {r['selection_reason']}")
+
+    print("\nValidation checks:")
+    for v in run["validations"]:
+        label = {True: "PASS", False: "FAIL", None: "SKIP"}[v["passed"]]
+        print(f"  FY{v['fiscal_year']} {label}  {v['check_name']:<40} {v['message']}")
 
     if show_candidates:
         for (fy, metric), candidates in run["candidates_by_key"].items():

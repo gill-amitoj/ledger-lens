@@ -1,5 +1,5 @@
--- LedgerLens schema (Stage 4).
--- validation_results is added in Stage 5, ground_truth_results in Stage 7.
+-- LedgerLens schema.
+-- ground_truth_results is added in Stage 7.
 -- Money values use NUMERIC: exact decimals, never rounded.
 
 CREATE TABLE IF NOT EXISTS companies (
@@ -58,4 +58,20 @@ CREATE TABLE IF NOT EXISTS financial_values (
     confidence           NUMERIC,        -- filled in Stage 8
     created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (company_id, fiscal_year, metric)
+);
+
+-- One row per (company, fiscal_year, check). passed = NULL means the check was
+-- SKIPPED because an input metric was missing.
+CREATE TABLE IF NOT EXISTS validation_results (
+    id          SERIAL PRIMARY KEY,
+    company_id  INTEGER NOT NULL REFERENCES companies(id),
+    fiscal_year INTEGER NOT NULL,
+    check_name  TEXT    NOT NULL,
+    passed      BOOLEAN,
+    expected    NUMERIC,
+    actual      NUMERIC,
+    difference  NUMERIC,
+    tolerance   NUMERIC,
+    message     TEXT,
+    UNIQUE (company_id, fiscal_year, check_name)
 );

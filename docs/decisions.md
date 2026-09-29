@@ -71,3 +71,23 @@ Format: date — decision. Alternatives. Reason.
 - **Decision:** fill `sector` from `sicDescription` in the submissions JSON (e.g. Apple = "Electronic Computers").
 - **Alternatives:** a hand-written sector map (e.g. GICS sectors).
 - **Reason:** comes straight from SEC data, no invented values. Revisit if Stage 6 needs a coarser grouping (e.g. "bank" for NOT_APPLICABLE rules).
+
+## 2026-09-29 — Stage 5 checks
+- **Decision:** 6 checks per company-year: balance_sheet_identity (A = L + E incl. NCI), cash <= total_assets, stockholders_equity <= total_assets, operating_income <= revenue, revenue > 0, total_assets > 0.
+- **Alternatives:** only A = L + E (would validate nothing on real data until Stage 6); also a year-over-year >50% jump warning (not chosen: legitimate jumps like NVDA revenue would create noise).
+- **Reason:** the simple part <= whole and sign checks run on Apple today and catch wrong-tag, wrong-period and sign errors. A = L + E starts running when Stage 6 adds total_liabilities and total_equity.
+
+## 2026-09-29 — Equality tolerance: 0.1% of total assets
+- **Decision:** A = L + E passes if |(L + E) − A| <= 0.1% × |A|.
+- **Alternatives:** absolute $1M (too strict for giants like JPM); exact 0 (fails on pure rounding).
+- **Reason:** scales with company size and absorbs rounding (10-Ks are presented in millions), while real errors are usually billions.
+
+## 2026-09-29 — Skipped checks are stored with passed = NULL
+- **Decision:** if an input is missing (or not SELECTED), save the check with passed NULL and message "SKIPPED: missing ...".
+- **Alternatives:** don't save a row.
+- **Reason:** makes it visible which checks never ran, needed for honest coverage reporting.
+
+## 2026-09-29 — Failed checks don't change financial_values
+- **Decision:** failures are only recorded in validation_results.
+- **Alternatives:** downgrade involved values to AMBIGUOUS.
+- **Reason:** keeps selection and validation separate, and a failed check can't tell which input is wrong. Stage 8 confidence scoring will use check results.

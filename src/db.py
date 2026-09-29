@@ -81,14 +81,16 @@ def upsert_filing(conn, company_id, filing):
     return row[0]
 
 
-def replace_company_results(conn, company_id, candidate_rows, value_rows):
-    """Delete a company's old candidates and financial_values, then insert the new ones.
+def replace_company_results(conn, company_id, candidate_rows, value_rows, validation_rows):
+    """Delete a company's old candidates, financial_values and validation_results,
+    then insert the new ones.
 
     Call inside one `with get_connection() as conn:` block so the delete and the
     inserts succeed or fail together.
     """
     conn.execute("DELETE FROM candidates WHERE company_id = %s", (company_id,))
     conn.execute("DELETE FROM financial_values WHERE company_id = %s", (company_id,))
+    conn.execute("DELETE FROM validation_results WHERE company_id = %s", (company_id,))
 
     with conn.cursor() as cur:
         cur.executemany(
@@ -115,8 +117,17 @@ def replace_company_results(conn, company_id, candidate_rows, value_rows):
             """,
             value_rows,
         )
-    logger.info("Saved %d candidates and %d financial values for company_id=%s",
-                len(candidate_rows), len(value_rows), company_id)
+        cur.executemany(
+            """
+            INSERT INTO validation_results (company_id, fiscal_year, check_name, passed,
+                                            expected, actual, difference, tolerance, message)
+            VALUES (%(company_id)s, %(fiscal_year)s, %(check_name)s, %(passed)s,
+                    %(expected)s, %(actual)s, %(difference)s, %(tolerance)s, %(message)s)
+            """,
+            validation_rows,
+        )
+    logger.info("Saved %d candidates, %d financial values, %d validation results for company_id=%s",
+                len(candidate_rows), len(value_rows), len(validation_rows), company_id)
 
 
 def main():
