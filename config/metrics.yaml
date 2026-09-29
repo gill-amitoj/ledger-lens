@@ -1,0 +1,36 @@
+# Standardized metrics and the XBRL tags that can report them.
+# type: duration = income-statement item (start + end, must be ~1 year)
+#       instant  = balance-sheet item (end only, a point in time)
+# tags: tried in order; the first tag with a valid candidate wins.
+
+revenue:
+  type: duration
+  tags:
+    - RevenueFromContractWithCustomerExcludingAssessedTax
+    - Revenues
+    - SalesRevenueNet
+
+operating_income:
+  type: duration
+  tags:
+    - OperatingIncomeLoss
+
+net_income:
+  type: duration
+  tags:
+    - NetIncomeLoss   # attributable to the parent company (excludes NCI)
+
+total_assets:
+  type: instant
+  tags:
+    - Assets
+
+stockholders_equity:
+  type: instant
+  tags:
+    - StockholdersEquity   # parent only, excludes NCI
+
+cash:
+  type: instant
+  tags:
+    - CashAndCashEquivalentsAtCarryingValue

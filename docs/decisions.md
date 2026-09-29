@@ -1,0 +1,48 @@
+# Decisions
+
+Format: date — decision. Alternatives. Reason.
+
+## 2026-09-29 — Postgres settings as 5 separate env vars
+- **Decision:** `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` in `.env`.
+- **Alternatives:** one `DATABASE_URL` string.
+- **Reason:** Docker Compose reads the same `.env` vars to create the database, so there is one source of truth for both the container and `src/db.py`.
+
+## 2026-09-29 — SEC retry/backoff policy (Stage 1)
+- **Decision:** retry on 403, 429, 500, 502, 503, 504 and network errors/timeouts; max 3 retries; wait 2s, 4s, 8s (or SEC's `Retry-After` header if sent, capped at 60s).
+- **Alternatives:** 1s/2s/4s (faster, less polite); 5s/10s/20s (slower runs when something is truly broken).
+- **Reason:** middle ground. Our 0.15s spacing already keeps us ~6-7 req/s, under SEC's 10 req/s limit, so retries should be rare; when they happen, backing off generously avoids making throttling worse.
+
+## 2026-09-29 — On final failure, log and return None
+- **Decision:** `fetch_json` logs an ERROR and returns `None` after retries are exhausted.
+- **Alternatives:** raise a custom exception.
+- **Reason:** matches the rule "log and skip": one failed company should not stop the whole pipeline. Callers must check for `None`.
+
+## 2026-09-29 — 404 is not retried
+- **Decision:** 404 (and any other non-retryable status) fails immediately with an ERROR log.
+- **Alternatives:** retry every error the same way.
+- **Reason:** 404 means the URL or CIK is wrong; retrying cannot fix it and only wastes time.
+
+## 2026-09-29 — Stage 3 metrics
+- **Decision:** revenue, operating_income, net_income (duration) + total_assets, stockholders_equity, cash (instant).
+- **Alternatives:** include cost_of_revenue and gross_profit instead of equity.
+- **Reason:** covers both fact types with tags Apple reports directly. Harder cases (derived liabilities, NCI equity, banks without gross profit) wait for Stage 6.
+
+## 2026-09-29 — net_income uses NetIncomeLoss (parent only)
+- **Decision:** `NetIncomeLoss` = net income attributable to the parent company.
+- **Alternatives:** `ProfitLoss` (includes noncontrolling interest).
+- **Reason:** it's the "net income" headline figure in 10-Ks and what an analyst means by net income. Revisit if a company only reports ProfitLoss.
+
+## 2026-09-29 — Tag priority: first tag in the YAML list wins
+- **Decision:** tags in `config/metrics.yaml` are in priority order; the first tag with an eligible candidate is used. If a lower-priority tag reports a different value, that's noted in the reason (not acted on).
+- **Alternatives:** mark AMBIGUOUS whenever two tags disagree.
+- **Reason:** simple and predictable; the note keeps the disagreement visible for review.
+
+## 2026-09-29 — Restatements: keep the original, flag it
+- **Decision:** always select the value from the fiscal year's own original 10-K, status SELECTED. If a later 10-K reports a different value for the same period, set `possible_restatement` and write "POSSIBLE RESTATEMENT: later 10-K reports X" in the reason.
+- **Alternatives:** status AMBIGUOUS; or select the latest value.
+- **Reason:** ground truth will be read from each year's own 10-K, so the original is what we're measuring. Restatements are legitimate, so blocking them (AMBIGUOUS) would hurt coverage for no accuracy gain. The flag lets confidence scoring (Stage 8) lower the score.
+
+## 2026-09-29 — Annual duration = end − start, 350–380 days
+- **Decision:** days = `end - start` (plain date subtraction). Annual if 350 ≤ days ≤ 380.
+- **Alternatives:** `end - start + 1` (inclusive count).
+- **Reason:** Apple's 52-week year = 363, 53-week year = 370; both inside the range either way. Matches explore.py output.

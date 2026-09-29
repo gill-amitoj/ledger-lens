@@ -1,0 +1,16 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# SEC download cache (large, re-downloadable)
+data/raw/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
