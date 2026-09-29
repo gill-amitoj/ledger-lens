@@ -20,6 +20,7 @@ def select(candidates, tags_in_priority):
     result = {
         "status": MISSING,
         "value": None,
+        "unit": None,
         "source_tag": None,
         "period_start": None,
         "period_end": None,
@@ -50,6 +51,7 @@ def select(candidates, tags_in_priority):
     result.update({
         "status": SELECTED,
         "value": chosen["value"],
+        "unit": chosen["unit"],
         "source_tag": tag,
         "period_start": chosen["period_start"],
         "period_end": chosen["period_end"],

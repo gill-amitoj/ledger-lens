@@ -46,3 +46,28 @@ Format: date — decision. Alternatives. Reason.
 - **Decision:** days = `end - start` (plain date subtraction). Annual if 350 ≤ days ≤ 380.
 - **Alternatives:** `end - start + 1` (inclusive count).
 - **Reason:** Apple's 52-week year = 363, 53-week year = 370; both inside the range either way. Matches explore.py output.
+
+## 2026-09-29 — Stage 4: create only the tables needed now
+- **Decision:** `db/schema.sql` creates companies, filings, candidates, financial_values. validation_results arrives in Stage 5, ground_truth_results in Stage 7.
+- **Alternatives:** create all 6 tables up front.
+- **Reason:** "don't build ahead": each table arrives with the code that fills it.
+
+## 2026-09-29 — Re-runs replace a company's rows
+- **Decision:** companies and filings are upserted (`ON CONFLICT ... DO UPDATE`). A company's candidates and financial_values are deleted and re-inserted in one transaction.
+- **Alternatives:** keep history with a runs table and run_id on every row.
+- **Reason:** the database always equals the latest run; simple to query and explain. One transaction means a crash can't leave half-saved data.
+
+## 2026-09-29 — Money columns are NUMERIC
+- **Decision:** `value` (and later expected/difference) use PostgreSQL `NUMERIC`.
+- **Alternatives:** BIGINT (breaks on per-share values), DOUBLE PRECISION (floating-point rounding errors).
+- **Reason:** exact decimals with no rounding, the standard for money. Essential in an accuracy project.
+
+## 2026-09-29 — Add financial_values.possible_restatement
+- **Decision:** new `BOOLEAN NOT NULL DEFAULT FALSE` column (not in the original CLAUDE.md table list; CLAUDE.md updated).
+- **Alternatives:** keep the flag only in selection_reason text.
+- **Reason:** lets you query flagged values directly; confidence scoring (Stage 8) can use it.
+
+## 2026-09-29 — companies.sector = SEC SIC description
+- **Decision:** fill `sector` from `sicDescription` in the submissions JSON (e.g. Apple = "Electronic Computers").
+- **Alternatives:** a hand-written sector map (e.g. GICS sectors).
+- **Reason:** comes straight from SEC data, no invented values. Revisit if Stage 6 needs a coarser grouping (e.g. "bank" for NOT_APPLICABLE rules).

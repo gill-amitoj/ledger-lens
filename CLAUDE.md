@@ -112,7 +112,7 @@ ledgerlens/
   period_end, form, accession_number, filed_date, rejected_reason)
 - financial_values(id, company_id, filing_id, fiscal_year, metric, value, unit,
   period_start, period_end, source_tag, is_derived, status, selection_reason,
-  candidate_count, confidence, created_at)
+  candidate_count, possible_restatement, confidence, created_at)
   status ∈ {SELECTED, MISSING, NOT_APPLICABLE, AMBIGUOUS}
 - validation_results(id, company_id, fiscal_year, check_name, passed, expected, actual,
   difference, tolerance, message)
@@ -136,4 +136,4 @@ SIGN_ERROR, ROUNDING_DIFFERENCE, ACCOUNTING_INCONSISTENCY, RESTATEMENT, NOT_APPL
 9. README with real results and limitations
 Later (only if 0-9 are done): more companies/metrics, dashboard.
 
-Current stage: 0
+Current stage: 5

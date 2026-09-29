@@ -1,10 +1,11 @@
 """LedgerLens pipeline CLI.
 
-Stage 3: select metrics for one company's last 3 fiscal years and print them.
-(No database yet.)
+Selects metrics for one company's last 3 fiscal years, prints them,
+and saves candidates + selected values to PostgreSQL.
 
 Usage:
     python src/pipeline.py --ticker AAPL
+    python src/pipeline.py --ticker AAPL --no-db
     python src/pipeline.py --ticker AAPL --show-candidates net_income
 """
 
@@ -16,6 +17,7 @@ import pandas as pd
 import yaml
 
 import companies
+import db
 import sec_client
 from candidates import list_candidates
 from selection import select
@@ -31,18 +33,21 @@ def load_metrics():
 
 
 def run_company(ticker, n_years=3, refresh=False):
-    """Return (results, candidates_by_key) for one company."""
+    """Select all metrics for one company. Returns a dict, or None if SEC data is unavailable.
+
+    Keys: cik, ticker, name, sector, filings, results, candidates_by_key.
+    """
     tickers = sec_client.get_company_tickers(refresh)
     cik = companies.get_cik(tickers, ticker) if tickers else None
     if cik is None:
         logger.error("Ticker %s not found", ticker)
-        return [], {}
+        return None
 
     submissions = sec_client.get_submissions(cik, refresh)
     facts = sec_client.get_company_facts(cik, refresh)
     if submissions is None or facts is None:
         logger.error("Could not load SEC data for %s", ticker)
-        return [], {}
+        return None
 
     filings = companies.last_n_10ks(companies.list_10k_filings(submissions, facts), n_years)
     metrics = load_metrics()
@@ -56,13 +61,65 @@ def run_company(ticker, n_years=3, refresh=False):
             candidates_by_key[(filing["fiscal_year"], metric_name)] = candidates
             results.append({"ticker": ticker, "fiscal_year": filing["fiscal_year"],
                             "metric": metric_name, **choice})
-    return results, candidates_by_key
+
+    return {
+        "cik": cik,
+        "ticker": ticker,
+        "name": submissions["name"],
+        "sector": submissions.get("sicDescription"),
+        "filings": filings,
+        "results": results,
+        "candidates_by_key": candidates_by_key,
+    }
+
+
+def save_company_run(run):
+    """Save one company's filings, candidates and selected values in a single transaction."""
+    with db.get_connection() as conn:
+        company_id = db.upsert_company(conn, run["cik"], run["ticker"], run["name"], run["sector"])
+        filing_id_by_year = {f["fiscal_year"]: db.upsert_filing(conn, company_id, f)
+                             for f in run["filings"]}
+
+        candidate_rows = []
+        for (fiscal_year, _metric), candidates in run["candidates_by_key"].items():
+            for c in candidates:
+                candidate_rows.append({**c, "company_id": company_id, "fiscal_year": fiscal_year})
+
+        value_rows = []
+        for r in run["results"]:
+            value_rows.append({**r, "company_id": company_id,
+                               "filing_id": filing_id_by_year[r["fiscal_year"]],
+                               "is_derived": False})
+
+        db.replace_company_results(conn, company_id, candidate_rows, value_rows)
+
+
+def print_results(run, show_candidates=None):
+    df = pd.DataFrame(run["results"])
+    df["value"] = df["value"].map(lambda v: f"{v:,}" if pd.notna(v) else "")
+    df = df.fillna("")
+    print(df[["fiscal_year", "metric", "status", "value", "period_start", "period_end",
+              "candidate_count", "source_tag"]].to_string(index=False))
+    print("\nReasons:")
+    for r in run["results"]:
+        print(f"  FY{r['fiscal_year']} {r['metric']:<20} {r['selection_reason']}")
+
+    if show_candidates:
+        for (fy, metric), candidates in run["candidates_by_key"].items():
+            if metric != show_candidates:
+                continue
+            print(f"\nCandidates for FY{fy} {metric}:")
+            cdf = pd.DataFrame(candidates)
+            cdf["rejected_reason"] = cdf["rejected_reason"].fillna("-- eligible --")
+            print(cdf[["xbrl_tag", "value", "period_start", "period_end", "days", "form",
+                       "accession_number", "filed_date", "fy", "rejected_reason"]].to_string(index=False))
 
 
 def main():
     parser = argparse.ArgumentParser(description="Select standardized metrics from SEC XBRL data.")
     parser.add_argument("--ticker", required=True)
     parser.add_argument("--refresh", action="store_true", help="Re-download SEC data")
+    parser.add_argument("--no-db", action="store_true", help="Print only, don't save to the database")
     parser.add_argument("--show-candidates", metavar="METRIC",
                         help="Also print every candidate for this metric")
     args = parser.parse_args()
@@ -71,28 +128,13 @@ def main():
     pd.set_option("display.width", 250)
     pd.set_option("display.max_colwidth", 120)
 
-    results, candidates_by_key = run_company(args.ticker, refresh=args.refresh)
-    if not results:
+    run = run_company(args.ticker.upper(), refresh=args.refresh)
+    if run is None:
         return
 
-    df = pd.DataFrame(results)
-    df["value"] = df["value"].map(lambda v: f"{v:,}" if pd.notna(v) else "")
-    df = df.fillna("")
-    print(df[["fiscal_year", "metric", "status", "value", "period_start", "period_end",
-              "candidate_count", "source_tag"]].to_string(index=False))
-    print("\nReasons:")
-    for r in results:
-        print(f"  FY{r['fiscal_year']} {r['metric']:<20} {r['selection_reason']}")
-
-    if args.show_candidates:
-        for (fy, metric), candidates in candidates_by_key.items():
-            if metric != args.show_candidates:
-                continue
-            print(f"\nCandidates for FY{fy} {metric}:")
-            cdf = pd.DataFrame(candidates)
-            cdf["rejected_reason"] = cdf["rejected_reason"].fillna("-- eligible --")
-            print(cdf[["xbrl_tag", "value", "period_start", "period_end", "days", "form",
-                       "accession_number", "filed_date", "fy", "rejected_reason"]].to_string(index=False))
+    print_results(run, args.show_candidates)
+    if not args.no_db:
+        save_company_run(run)
 
 
 if __name__ == "__main__":
