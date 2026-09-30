@@ -1,10 +1,11 @@
 """LedgerLens pipeline CLI.
 
-Selects metrics for one company's last 3 fiscal years, runs validation checks,
-prints everything, and saves candidates, selected values and validation results
+Selects metrics for each company's last 3 fiscal years, derives missing ones
+where allowed, runs validation checks, prints results, and saves everything
 to PostgreSQL.
 
 Usage:
+    python src/pipeline.py --all
     python src/pipeline.py --ticker AAPL
     python src/pipeline.py --ticker AAPL --no-db
     python src/pipeline.py --ticker AAPL --show-candidates net_income
@@ -19,28 +20,57 @@ import yaml
 
 import companies
 import db
+import derivations
 import sec_client
 from candidates import list_candidates
-from selection import SELECTED, select
+from selection import SELECTED, not_applicable, select
 from validation import run_all_checks
 
 logger = logging.getLogger(__name__)
 
-METRICS_PATH = Path(__file__).resolve().parent.parent / "config" / "metrics.yaml"
+CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
 
 
-def load_metrics():
-    with open(METRICS_PATH) as f:
+def load_yaml(name):
+    with open(CONFIG_DIR / name) as f:
         return yaml.safe_load(f)
 
 
-def run_company(ticker, n_years=3, refresh=False):
+def load_companies():
+    """{ticker: cik_override or None} from config/companies.yaml."""
+    return {c["ticker"]: c.get("cik") for c in load_yaml("companies.yaml")["companies"]}
+
+
+def select_year(facts, filing, metrics, kind, candidates_by_key):
+    """Select, mark not-applicable, and derive every metric for one 10-K."""
+    fy = filing["fiscal_year"]
+    year = {}
+    for metric_name, config in metrics.items():
+        candidates = list_candidates(facts, filing, metric_name, config)
+        candidates_by_key[(fy, metric_name)] = candidates
+        if kind in config.get("not_applicable_for", []):
+            year[metric_name] = not_applicable(candidates, f"Not applicable to company type '{kind}'")
+        else:
+            year[metric_name] = select(candidates, config["tags"])
+
+    helpers = {}
+    for helper_name, config in derivations.HELPERS.items():
+        candidates = list_candidates(facts, filing, helper_name, config)
+        candidates_by_key[(fy, helper_name)] = candidates
+        helpers[helper_name] = select(candidates, config["tags"])
+
+    derivations.apply_derivations(year, helpers)
+    return year
+
+
+def run_company(ticker, cik=None, n_years=3, refresh=False):
     """Select all metrics for one company. Returns a dict, or None if SEC data is unavailable.
 
-    Keys: cik, ticker, name, sector, filings, results, candidates_by_key.
+    Keys: cik, ticker, name, sector, filings, results, candidates_by_key, validations.
     """
-    tickers = sec_client.get_company_tickers(refresh)
-    cik = companies.get_cik(tickers, ticker) if tickers else None
+    if cik is None:
+        tickers = sec_client.get_company_tickers(refresh)
+        cik = companies.get_cik(tickers, ticker) if tickers else None
     if cik is None:
         logger.error("Ticker %s not found", ticker)
         return None
@@ -51,24 +81,23 @@ def run_company(ticker, n_years=3, refresh=False):
         logger.error("Could not load SEC data for %s", ticker)
         return None
 
-    filings = companies.last_n_10ks(companies.list_10k_filings(submissions, facts), n_years)
-    metrics = load_metrics()
+    filings = companies.find_last_n_10ks(
+        submissions, facts, n_years, lambda name: sec_client.get_submissions_file(name, refresh))
+    kind = companies.company_type(submissions)
+    metrics = load_yaml("metrics.yaml")
 
     results = []
+    validations = []
     candidates_by_key = {}
     for filing in filings:
-        for metric_name, metric_config in metrics.items():
-            candidates = list_candidates(facts, filing, metric_name, metric_config)
-            choice = select(candidates, metric_config["tags"])
-            candidates_by_key[(filing["fiscal_year"], metric_name)] = candidates
+        year = select_year(facts, filing, metrics, kind, candidates_by_key)
+        for metric_name, choice in year.items():
             results.append({"ticker": ticker, "fiscal_year": filing["fiscal_year"],
                             "metric": metric_name, **choice})
 
-    validations = []
-    for filing in filings:
-        values = {r["metric"]: r["value"] for r in results
-                  if r["fiscal_year"] == filing["fiscal_year"] and r["status"] == SELECTED}
-        for check in run_all_checks(values):
+        values = {m: r["value"] for m, r in year.items() if r["status"] == SELECTED}
+        derived_metrics = {m for m, r in year.items() if r["is_derived"]}
+        for check in run_all_checks(values, derived_metrics):
             validations.append({"fiscal_year": filing["fiscal_year"], **check})
 
     return {
@@ -95,22 +124,20 @@ def save_company_run(run):
             for c in candidates:
                 candidate_rows.append({**c, "company_id": company_id, "fiscal_year": fiscal_year})
 
-        value_rows = []
-        for r in run["results"]:
-            value_rows.append({**r, "company_id": company_id,
-                               "filing_id": filing_id_by_year[r["fiscal_year"]],
-                               "is_derived": False})
-
+        value_rows = [{**r, "company_id": company_id, "filing_id": filing_id_by_year[r["fiscal_year"]]}
+                      for r in run["results"]]
         validation_rows = [{**v, "company_id": company_id} for v in run["validations"]]
 
         db.replace_company_results(conn, company_id, candidate_rows, value_rows, validation_rows)
 
 
 def print_results(run, show_candidates=None):
+    """Detailed view for one company."""
     df = pd.DataFrame(run["results"])
     df["value"] = df["value"].map(lambda v: f"{v:,}" if pd.notna(v) else "")
+    df["derived"] = df["is_derived"].map({True: "yes", False: ""})
     df = df.fillna("")
-    print(df[["fiscal_year", "metric", "status", "value", "period_start", "period_end",
+    print(df[["fiscal_year", "metric", "status", "value", "derived", "period_start", "period_end",
               "candidate_count", "source_tag"]].to_string(index=False))
     print("\nReasons:")
     for r in run["results"]:
@@ -123,7 +150,7 @@ def print_results(run, show_candidates=None):
 
     if show_candidates:
         for (fy, metric), candidates in run["candidates_by_key"].items():
-            if metric != show_candidates:
+            if metric != show_candidates or not candidates:
                 continue
             print(f"\nCandidates for FY{fy} {metric}:")
             cdf = pd.DataFrame(candidates)
@@ -132,26 +159,82 @@ def print_results(run, show_candidates=None):
                        "accession_number", "filed_date", "fy", "rejected_reason"]].to_string(index=False))
 
 
+def print_summary(runs):
+    """One line per company: status counts and check results, then the exceptions."""
+    rows = []
+    for run in runs:
+        statuses = pd.Series([r["status"] for r in run["results"]]).value_counts()
+        checks = pd.Series([v["passed"] for v in run["validations"]], dtype=object)
+        rows.append({
+            "ticker": run["ticker"],
+            "years": ", ".join(str(f["fiscal_year"]) for f in run["filings"]),
+            "SELECTED": statuses.get("SELECTED", 0),
+            "derived": sum(r["is_derived"] for r in run["results"]),
+            "MISSING": statuses.get("MISSING", 0),
+            "N/A": statuses.get("NOT_APPLICABLE", 0),
+            "AMBIGUOUS": statuses.get("AMBIGUOUS", 0),
+            "restated?": sum(r["possible_restatement"] for r in run["results"]),
+            "check PASS": int((checks == True).sum()),  # noqa: E712
+            "FAIL": int((checks == False).sum()),  # noqa: E712
+            "SKIP": int(checks.isna().sum()),
+        })
+    summary = pd.DataFrame(rows)
+    print(summary.to_string(index=False))
+    totals = summary.drop(columns=["ticker", "years"]).sum()
+    print("\nTotals: " + ", ".join(f"{k} {v}" for k, v in totals.items()))
+
+    print("\nNot SELECTED:")
+    for run in runs:
+        for r in run["results"]:
+            if r["status"] != SELECTED:
+                print(f"  {run['ticker']:<5} FY{r['fiscal_year']} {r['metric']:<20} {r['status']:<15} "
+                      f"{r['selection_reason'][:110]}")
+    print("\nDerived values:")
+    for run in runs:
+        for r in run["results"]:
+            if r["is_derived"]:
+                print(f"  {run['ticker']:<5} FY{r['fiscal_year']} {r['metric']:<20} {r['value']:>20,}")
+    print("\nFailed checks and possible restatements:")
+    for run in runs:
+        for v in run["validations"]:
+            if v["passed"] is False:
+                print(f"  {run['ticker']:<5} FY{v['fiscal_year']} FAIL {v['check_name']}: {v['message']}")
+        for r in run["results"]:
+            if r["possible_restatement"]:
+                print(f"  {run['ticker']:<5} FY{r['fiscal_year']} {r['metric']}: {r['selection_reason'][:150]}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Select standardized metrics from SEC XBRL data.")
-    parser.add_argument("--ticker", required=True)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--ticker", help="Run one company (detailed output)")
+    group.add_argument("--all", action="store_true", help="Run every company in config/companies.yaml")
     parser.add_argument("--refresh", action="store_true", help="Re-download SEC data")
     parser.add_argument("--no-db", action="store_true", help="Print only, don't save to the database")
     parser.add_argument("--show-candidates", metavar="METRIC",
-                        help="Also print every candidate for this metric")
+                        help="With --ticker: also print every candidate for this metric")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     pd.set_option("display.width", 250)
     pd.set_option("display.max_colwidth", 120)
 
-    run = run_company(args.ticker.upper(), refresh=args.refresh)
-    if run is None:
-        return
+    configured = load_companies()
+    tickers = list(configured) if args.all else [args.ticker.upper()]
 
-    print_results(run, args.show_candidates)
-    if not args.no_db:
-        save_company_run(run)
+    runs = []
+    for ticker in tickers:
+        run = run_company(ticker, cik=configured.get(ticker), refresh=args.refresh)
+        if run is None:
+            continue
+        runs.append(run)
+        if not args.no_db:
+            save_company_run(run)
+
+    if args.all:
+        print_summary(runs)
+    elif runs:
+        print_results(runs[0], args.show_candidates)
 
 
 if __name__ == "__main__":

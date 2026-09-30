@@ -112,3 +112,58 @@ def test_instant_metric_uses_end_date_only(facts, filings):
     assert result["status"] == SELECTED
     assert result["value"] == 5000
     assert result["period_start"] is None
+
+
+def test_restatement_only_compares_same_tag():
+    # Own 10-K: tag A = 100. Later 10-K: tag B = 5 (a different concept), tag A = 100.
+    filing = {"accession_number": "own", "report_date": "2023-12-31"}
+    config = {"type": "instant", "tags": ["A", "B"]}
+    facts = {"facts": {"us-gaap": {
+        "A": {"units": {"USD": [
+            {"end": "2023-12-31", "val": 100, "accn": "own", "fy": 2023, "form": "10-K", "filed": "2024-02-01"},
+            {"end": "2023-12-31", "val": 100, "accn": "later", "fy": 2024, "form": "10-K", "filed": "2025-02-01"},
+        ]}},
+        "B": {"units": {"USD": [
+            {"end": "2023-12-31", "val": 5, "accn": "later", "fy": 2024, "form": "10-K", "filed": "2025-02-01"},
+        ]}},
+    }}}
+    result = select(list_candidates(facts, filing, "m", config), config["tags"])
+    assert result["value"] == 100
+    assert result["possible_restatement"] is False
+
+
+def test_not_applicable_status():
+    from selection import NOT_APPLICABLE, not_applicable
+    result = not_applicable([], "Not applicable to company type 'bank'")
+    assert result["status"] == NOT_APPLICABLE
+    assert result["value"] is None
+
+
+def test_company_type_bank_by_sic_code():
+    assert companies.company_type({"sic": "6021"}) == "bank"
+    assert companies.company_type({"sic": "3571"}) == "standard"
+    assert companies.company_type({}) == "standard"
+
+
+def test_extra_filing_files_loaded_until_enough_10ks(facts):
+    # Main file has only the FY2024 10-K; older 10-Ks are in two extra files.
+    def block(forms, accns, dates):
+        return {"form": forms, "accessionNumber": accns, "filingDate": dates, "reportDate": dates}
+
+    submissions = {"filings": {
+        "recent": block(["10-K"], ["0000000001-25-000001"], ["2024-12-31"]),
+        "files": [{"name": "extra-001.json"}, {"name": "extra-002.json"}, {"name": "extra-003.json"}],
+    }}
+    extra = {
+        "extra-001.json": block(["10-Q", "10-K"], ["q", "0000000001-24-000001"], ["2024-03-31", "2023-12-31"]),
+        "extra-002.json": block(["10-K"], ["0000000001-23-000001"], ["2022-12-31"]),
+    }
+    fetched = []
+
+    def fake_fetch(name):
+        fetched.append(name)
+        return extra[name]
+
+    found = companies.find_last_n_10ks(submissions, facts, 3, fake_fetch)
+    assert [f["fiscal_year"] for f in found] == [2024, 2023, 2022]
+    assert fetched == ["extra-001.json", "extra-002.json"]  # stopped before extra-003

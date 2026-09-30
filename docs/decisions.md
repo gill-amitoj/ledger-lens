@@ -91,3 +91,53 @@ Format: date — decision. Alternatives. Reason.
 - **Decision:** failures are only recorded in validation_results.
 - **Alternatives:** downgrade involved values to AMBIGUOUS.
 - **Reason:** keeps selection and validation separate, and a failed check can't tell which input is wrong. Stage 8 confidence scoring will use check results.
+
+## 2026-09-29 — Stage 6: XOM uses the old CIK 34088
+- **Decision:** `config/companies.yaml` overrides XOM → CIK 34088 (Exxon Mobil Corp).
+- **Alternatives:** drop or replace XOM.
+- **Reason:** in 2026 the XOM ticker moved to a new holding company, ExxonMobil Holdings Corp (CIK 2115436), which has no 10-Ks yet. The FY2023-25 10-Ks were filed by CIK 34088. Lesson: tickers are not stable identifiers; CIKs are.
+
+## 2026-09-29 — Load extra submissions files until 3 10-Ks are found
+- **Decision:** if `filings.recent` has fewer than 3 10-Ks, fetch `filings.files` newest-first (cached) and stop as soon as 3 are found.
+- **Alternatives:** give JPM only its latest year.
+- **Reason:** SEC's filing list is the authoritative source for reportDate. JPM needed 17 extra files (~400 KB each), downloaded once.
+
+## 2026-09-29 — Banks: detection and NOT_APPLICABLE metrics
+- **Decision:** a company is a bank if its SEC SIC code is 6020-6029. For banks, cost_of_revenue, gross_profit and operating_income are NOT_APPLICABLE. Cash stays strictly `CashAndCashEquivalentsAtCarryingValue`, so JPM cash = MISSING.
+- **Alternatives:** add `CashAndDueFromBanks` as a cash fallback.
+- **Reason:** banks have no cost of goods or gross profit by design. "Cash and due from banks" is a different concept from cash and cash equivalents, so filling it in would compare unlike things.
+
+## 2026-09-29 — Gross profit is not derived
+- **Decision:** if `GrossProfit` isn't reported (AMZN, WMT, CAT, XOM), status = MISSING.
+- **Alternatives:** derive revenue − cost_of_revenue.
+- **Reason:** companies that don't report gross profit often define their cost lines differently (e.g. AMZN excludes fulfillment). A derived number would not appear in the 10-K, so ground truth couldn't check it.
+
+## 2026-09-29 — cost_of_revenue tag order: CostOfRevenue first; never CostsAndExpenses
+- **Decision:** CostOfRevenue, CostOfGoodsAndServicesSold, CostOfGoodsSold.
+- **Alternatives:** CostOfGoodsAndServicesSold first.
+- **Reason:** CAT reports both: CostOfRevenue = $44.8B (the real line) and CostOfGoodsAndServicesSold = $49M (a small sub-line). Every other company reports only one of them. CostsAndExpenses is TOTAL costs, never cost of revenue.
+
+## 2026-09-29 — net_income fallback: NetIncomeLossAvailableToCommonStockholdersBasic
+- **Decision:** used only when NetIncomeLoss is absent (CAT).
+- **Alternatives:** ProfitLoss (includes NCI); no fallback.
+- **Reason:** CAT FY2025 = $8,884M = profit attributable to CAT shareholders, same meaning as NetIncomeLoss when there are no preferred dividends. ProfitLoss ($8,882M) includes NCI.
+
+## 2026-09-29 — Equity derivation only when no NCI is reported
+- **Decision:** if the company reports no `MinorityInterest` fact for the period, total_equity = stockholders_equity (either direction), is_derived = true. If NCI is reported, the missing one stays MISSING.
+- **Alternatives:** leave MISSING always.
+- **Reason:** without NCI the two equities are the same number. Needed so A = L + E runs for AAPL, MSFT, AMZN, NVDA, JPM. CAT reports NCI, so its stockholders_equity stays MISSING.
+
+## 2026-09-29 — Liabilities derivation (from CLAUDE.md) and the circular check
+- **Decision:** if `Liabilities` is missing: total_liabilities = LiabilitiesAndStockholdersEquity − total_equity (incl. NCI), is_derived = true. The A = L + E message says "partly circular" when liabilities are derived.
+- **Alternatives:** skip A = L + E when liabilities are derived.
+- **Reason:** follows CLAUDE.md. For derived liabilities the check only proves Assets = LiabilitiesAndStockholdersEquity, so the message says so rather than overclaiming (AMZN, WMT, KO).
+
+## 2026-09-29 — revenue = total revenues: Revenues tag first (changes the Stage 3 order)
+- **Decision:** revenue tags: Revenues, RevenueFromContractWithCustomerExcludingAssessedTax, SalesRevenueNet.
+- **Alternatives:** keep RevenueFromContract... first (net sales).
+- **Reason:** revenue = the income statement's top line. Only WMT reports both: Revenues = $713.2B (total revenues incl. membership income) vs $706.4B net sales. Consistent with NVDA, KO, CAT, JPM, XOM, which report only Revenues.
+
+## 2026-09-29 — Restatement check compares the same tag only (bug fix)
+- **Decision:** POSSIBLE RESTATEMENT only if a later 10-K reports a different value under the SAME tag as the chosen one.
+- **Alternatives:** (previous behavior) any tag in the metric's list.
+- **Reason:** the old rule produced 6 false flags, e.g. CAT's $160M CostOfGoodsAndServicesSold sub-line in a later filing was flagged as a restatement of $42.8B CostOfRevenue. A different tag is a different concept, not a restatement.

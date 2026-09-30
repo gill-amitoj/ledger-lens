@@ -30,8 +30,12 @@ def skipped(check_name, values, needed):
     return None
 
 
-def check_balance_sheet(values):
-    """total_assets = total_liabilities + total_equity (equity INCLUDING NCI), within 0.1%."""
+def check_balance_sheet(values, derived_metrics=()):
+    """total_assets = total_liabilities + total_equity (equity INCLUDING NCI), within 0.1%.
+
+    If total_liabilities was derived from LiabilitiesAndStockholdersEquity, this
+    check only proves Assets = LiabilitiesAndStockholdersEquity; the message says so.
+    """
     name = "balance_sheet_identity"
     skip = skipped(name, values, ["total_assets", "total_liabilities", "total_equity"])
     if skip:
@@ -44,6 +48,8 @@ def check_balance_sheet(values):
     passed = abs(difference) <= tolerance
     message = ("liabilities + equity match assets" if passed
                else f"liabilities + equity differ from assets by {difference:,}")
+    if "total_liabilities" in derived_metrics:
+        message += " (liabilities are derived, so this check is partly circular)"
     return make_result(name, passed, expected, actual, difference, tolerance, message)
 
 
@@ -76,10 +82,10 @@ def check_positive(metric, values):
     return make_result(name, passed, actual=value, message=message)
 
 
-def run_all_checks(values):
+def run_all_checks(values, derived_metrics=()):
     """Run every check for one company-year. Returns a list of result dicts."""
     return [
-        check_balance_sheet(values),
+        check_balance_sheet(values, derived_metrics),
         check_part_not_greater("cash", "total_assets", values),
         check_part_not_greater("stockholders_equity", "total_assets", values),
         check_part_not_greater("operating_income", "revenue", values),

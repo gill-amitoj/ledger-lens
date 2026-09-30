@@ -1,0 +1,15 @@
+# Companies in scope. cik is only given when the ticker lookup is wrong.
+
+companies:
+  - ticker: AAPL
+  - ticker: MSFT
+  - ticker: AMZN
+  - ticker: WMT
+  - ticker: NVDA
+  - ticker: JPM
+  - ticker: JNJ
+  - ticker: XOM
+    cik: 34088   # Exxon Mobil Corp. In 2026 the XOM ticker moved to a new holding
+                 # company (CIK 2115436) that has no 10-Ks yet. See decisions.md.
+  - ticker: CAT
+  - ticker: KO

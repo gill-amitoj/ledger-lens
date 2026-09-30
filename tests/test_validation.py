@@ -56,3 +56,9 @@ def test_run_all_checks_returns_every_check_even_with_no_values():
     results = run_all_checks({})
     assert len(results) == 6
     assert all(r["passed"] is None for r in results)
+
+
+def test_balance_sheet_message_warns_when_liabilities_derived():
+    result = check_balance_sheet(BALANCED, derived_metrics={"total_liabilities"})
+    assert result["passed"] is True
+    assert "partly circular" in result["message"]

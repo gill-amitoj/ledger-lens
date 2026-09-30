@@ -2,33 +2,63 @@
 # type: duration = income-statement item (start + end, must be ~1 year)
 #       instant  = balance-sheet item (end only, a point in time)
 # tags: tried in order; the first tag with a valid candidate wins.
+# not_applicable_for: company types (see companies.company_type) where the
+#       metric doesn't exist; status becomes NOT_APPLICABLE instead of MISSING.
+# Derivations (liabilities, equity with/without NCI) live in src/derivations.py.
 
 revenue:
   type: duration
   tags:
+    - Revenues                     # first: total revenues = income statement top line (WMT reports both)
     - RevenueFromContractWithCustomerExcludingAssessedTax
-    - Revenues
     - SalesRevenueNet
+
+cost_of_revenue:
+  type: duration
+  tags:
+    - CostOfRevenue                # first: CAT also reports a tiny CostOfGoodsAndServicesSold sub-line
+    - CostOfGoodsAndServicesSold
+    - CostOfGoodsSold
+    # never CostsAndExpenses: that is TOTAL costs, not cost of revenue
+  not_applicable_for: [bank]
+
+gross_profit:
+  type: duration
+  tags:
+    - GrossProfit                  # not derived when missing (see decisions.md)
+  not_applicable_for: [bank]
 
 operating_income:
   type: duration
   tags:
     - OperatingIncomeLoss
+  not_applicable_for: [bank]
 
 net_income:
   type: duration
   tags:
-    - NetIncomeLoss   # attributable to the parent company (excludes NCI)
+    - NetIncomeLoss                                   # attributable to the parent (excludes NCI)
+    - NetIncomeLossAvailableToCommonStockholdersBasic # fallback, e.g. CAT
 
 total_assets:
   type: instant
   tags:
     - Assets
 
+total_liabilities:
+  type: instant
+  tags:
+    - Liabilities                  # if missing: derived (see derivations.py)
+
+total_equity:
+  type: instant
+  tags:
+    - StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest   # includes NCI
+
 stockholders_equity:
   type: instant
   tags:
-    - StockholdersEquity   # parent only, excludes NCI
+    - StockholdersEquity           # parent only, excludes NCI
 
 cash:
   type: instant

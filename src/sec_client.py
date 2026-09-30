@@ -130,6 +130,16 @@ def get_submissions(cik, refresh=False):
     return fetch_json(url, RAW_DIR / "submissions" / f"CIK{cik10}.json", refresh)
 
 
+def get_submissions_file(name, refresh=False):
+    """Extra (older) filing list, e.g. 'CIK0000019617-submissions-001.json'.
+
+    Heavy filers have more filings than fit in submissions['filings']['recent'];
+    the rest are in these files, listed in submissions['filings']['files'].
+    """
+    url = f"https://data.sec.gov/submissions/{name}"
+    return fetch_json(url, RAW_DIR / "submissions" / name, refresh)
+
+
 def get_company_facts(cik, refresh=False):
     cik10 = cik_to_str(cik)
     url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik10}.json"
