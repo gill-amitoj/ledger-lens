@@ -46,3 +46,11 @@ def test_non_selected_has_no_score():
 def test_describe_lists_penalties_and_failed_checks():
     text = describe(Decimal("0.6"), ["failed_check"], ["cash_le_total_assets"])
     assert text == "CONFIDENCE 0.6: failed_check [cash_le_total_assets] (-0.4)"
+
+
+def test_decision_approve_review():
+    from src.confidence import decision
+    assert decision("SELECTED", Decimal("0.8")) == "APPROVE"
+    assert decision("SELECTED", Decimal("0.7")) == "REVIEW"
+    assert decision("AMBIGUOUS", None) == "REVIEW"
+    assert decision("MISSING", None) is None

@@ -26,7 +26,7 @@ PENALTIES = {
     "fallback_tag": Decimal("0.1"),          # a substitute tag (metrics.yaml fallback_tags)
     "other_tag_disagrees": Decimal("0.1"),   # a lower-priority tag reports a different value
 }
-REVIEW_THRESHOLD = Decimal("0.8")  # review if confidence < this (plus every AMBIGUOUS)
+REVIEW_THRESHOLD = Decimal("0.8")  # APPROVE if confidence >= this; else REVIEW (plus every AMBIGUOUS)
 
 
 def score(result, fallback_tags, failed_checks):
@@ -53,6 +53,16 @@ def score(result, fallback_tags, failed_checks):
 
     confidence = max(Decimal("0.0"), Decimal("1.0") - sum((PENALTIES[r] for r in reasons), Decimal(0)))
     return confidence, reasons
+
+
+def decision(status, confidence):
+    """APPROVE a SELECTED value with confidence >= REVIEW_THRESHOLD, REVIEW otherwise.
+    AMBIGUOUS needs a human (REVIEW). MISSING / NOT_APPLICABLE have no value to decide on (None)."""
+    if status == "AMBIGUOUS":
+        return "REVIEW"
+    if status != "SELECTED":
+        return None
+    return "APPROVE" if confidence >= REVIEW_THRESHOLD else "REVIEW"
 
 
 def describe(confidence, reasons, failed_checks):

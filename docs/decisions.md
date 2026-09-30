@@ -246,3 +246,18 @@ Format: date — decision. Alternatives. Reason.
 - **Decision:** `data/ground_truth.csv` now holds 5 blank rows: AAPL FY2025 revenue, net_income, total_assets, total_liabilities, cash (one 10-K, two statements). Replaced the 300-row template (verified empty before deleting).
 - **Alternatives:** 5 random Apple values across years.
 - **Reason:** ~10 minutes of human work; also covers the Stage 3 "done when" (Apple's numbers match the 10-K).
+
+## 2026-09-29 — Stage 8 catch-up: APPROVE / REVIEW per value, threshold 0.8
+- **Decision:** `financial_values.decision` = APPROVE if SELECTED and confidence >= 0.8, REVIEW if below or AMBIGUOUS, NULL when there is no value (MISSING / NOT_APPLICABLE). Same threshold as the review queue. Result today: 264 APPROVE, 0 REVIEW.
+- **Alternatives:** 0.9 (27 derived values to REVIEW); 1.0 (38 to REVIEW).
+- **Reason:** on the machine-read check, raising the threshold from 0.8 to 0.9 costs 8.3 points of coverage (97.7% → 89.4%) for 1.3 points of precision (95.3% → 96.6%), and triage traced all 4 derived-value disagreements to reader errors, not the pipeline. With only 3 score levels and a checker that has its own errors, these differences are too small to justify sending values to a human.
+
+## 2026-09-29 — Confidence signals NOT extended after seeing results
+- **Decision:** keep the pre-registered 5 penalties; don't add candidate count or a duration signal (both listed in the Stage 8 prompt).
+- **Alternatives:** add both with small weights.
+- **Reason:** duration can't discriminate: every selected value already passed the 350-380 day rule. Candidate count mostly measures how many later filings repeated a value (the newest year always has fewer), not reliability. And the machine-check results were already visible, so changing the score now would be tuning to them.
+
+## 2026-09-29 — Precision/coverage at fixed thresholds 0.50-0.95; plot in docs/
+- **Decision:** report every threshold 0.50, 0.55 ... 0.95 (as the Stage 8 prompt asks), with a note that the score has only 3 distinct values so many thresholds are identical; the plot groups identical points ("conf >= 0.50-0.80"). Plots move to `docs/precision_coverage_<source>.png` (was docs/figures/).
+- **Alternatives:** only the distinct score levels.
+- **Reason:** matches the prompt while being honest that the extra thresholds add no information.

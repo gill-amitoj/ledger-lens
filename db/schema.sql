@@ -55,10 +55,16 @@ CREATE TABLE IF NOT EXISTS financial_values (
     selection_reason     TEXT,
     candidate_count      INTEGER NOT NULL,
     possible_restatement BOOLEAN NOT NULL DEFAULT FALSE,
-    confidence           NUMERIC,        -- filled in Stage 8
+    confidence           NUMERIC,        -- heuristic score, src/confidence.py
+    decision             TEXT            -- APPROVE / REVIEW (NULL when there is no value)
+        CHECK (decision IN ('APPROVE', 'REVIEW')),
     created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (company_id, fiscal_year, metric)
 );
+
+-- Added in the Stage 8 catch-up; this line upgrades databases created before it.
+ALTER TABLE financial_values ADD COLUMN IF NOT EXISTS decision TEXT
+    CHECK (decision IN ('APPROVE', 'REVIEW'));
 
 -- One row per (company, fiscal_year, check). passed = NULL means the check was
 -- SKIPPED because an input metric was missing.

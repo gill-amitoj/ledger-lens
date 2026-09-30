@@ -109,11 +109,13 @@ def replace_company_results(conn, company_id, candidate_rows, value_rows, valida
             INSERT INTO financial_values (company_id, filing_id, fiscal_year, metric, value,
                                           unit, period_start, period_end, source_tag,
                                           is_derived, status, selection_reason,
-                                          candidate_count, possible_restatement, confidence)
+                                          candidate_count, possible_restatement, confidence,
+                                          decision)
             VALUES (%(company_id)s, %(filing_id)s, %(fiscal_year)s, %(metric)s, %(value)s,
                     %(unit)s, %(period_start)s, %(period_end)s, %(source_tag)s,
                     %(is_derived)s, %(status)s, %(selection_reason)s,
-                    %(candidate_count)s, %(possible_restatement)s, %(confidence)s)
+                    %(candidate_count)s, %(possible_restatement)s, %(confidence)s,
+                    %(decision)s)
             """,
             value_rows,
         )

@@ -116,7 +116,8 @@ ledgerlens/
   period_end, form, accession_number, filed_date, rejected_reason)
 - financial_values(id, company_id, filing_id, fiscal_year, metric, value, unit,
   period_start, period_end, source_tag, is_derived, status, selection_reason,
-  candidate_count, possible_restatement, confidence, created_at)
+  candidate_count, possible_restatement, confidence, decision, created_at)
+  decision ∈ {APPROVE, REVIEW} (NULL when there is no value)
   status ∈ {SELECTED, MISSING, NOT_APPLICABLE, AMBIGUOUS}
 - validation_results(id, company_id, fiscal_year, check_name, passed, expected, actual,
   difference, tolerance, message)

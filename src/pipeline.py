@@ -101,7 +101,8 @@ def run_company(ticker, n_years=3, refresh=False):
             if text:
                 choice["selection_reason"] += "; " + text
             results.append({"ticker": ticker, "fiscal_year": filing["fiscal_year"],
-                            "metric": metric_name, **choice, "confidence": score})
+                            "metric": metric_name, **choice, "confidence": score,
+                            "decision": confidence.decision(choice["status"], score)})
 
     return {
         "cik": cik,
@@ -155,7 +156,7 @@ def print_results(run, show_candidates=None):
     df["candidates"] = [rejection_summary(run["candidates_by_key"][(r["fiscal_year"], r["metric"])])
                         for r in run["results"]]
     df = df.fillna("")
-    print(df[["fiscal_year", "metric", "status", "value", "confidence", "derived",
+    print(df[["fiscal_year", "metric", "status", "value", "confidence", "decision", "derived",
               "period_end", "candidates", "source_tag"]].to_string(index=False))
     print("\nReasons:")
     for r in run["results"]:
@@ -217,6 +218,8 @@ def print_summary(runs):
             "N/A": statuses.get("NOT_APPLICABLE", 0),
             "AMBIGUOUS": statuses.get("AMBIGUOUS", 0),
             "restated?": sum(r["possible_restatement"] for r in run["results"]),
+            "APPROVE": sum(r["decision"] == "APPROVE" for r in run["results"]),
+            "REVIEW": sum(r["decision"] == "REVIEW" for r in run["results"]),
             "check PASS": int((checks == True).sum()),  # noqa: E712
             "FAIL": int((checks == False).sum()),  # noqa: E712
             "SKIP": int(checks.isna().sum()),

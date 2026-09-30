@@ -218,28 +218,48 @@ def evaluate_row(gt, fv, candidates):
 
 # ---------- precision vs coverage ----------
 
-def precision_coverage(rows):
-    """One point per confidence threshold, strictest first.
+THRESHOLDS = [Decimal(t) / 100 for t in range(50, 100, 5)]  # 0.50, 0.55, ... 0.95
 
-    Only rows where the 10-K has a value (gt_status VALUE) count. At threshold t the
-    pipeline "answers" every SELECTED value with confidence >= t:
-      coverage  = answered / all labeled values
-      precision = correct answers / answered
+
+def precision_coverage(rows, thresholds=THRESHOLDS):
+    """Precision and coverage at each confidence threshold.
+
+    Only rows where the document has a value (gt_status VALUE) count. At threshold t the
+    pipeline APPROVES every SELECTED value with confidence >= t:
+      coverage  = approved / all checked values
+      precision = correct approved values / approved   (None if nothing is approved)
     """
     value_rows = [r for r in rows if r["gt_status"] == "VALUE"]
     scored = [r for r in value_rows if r["confidence"] is not None]
     points = []
-    for threshold in sorted({r["confidence"] for r in scored}, reverse=True):
+    for threshold in thresholds:
         answered = [r for r in scored if r["confidence"] >= threshold]
         correct = sum(bool(r["is_correct"]) for r in answered)
         points.append({"threshold": threshold, "answered": len(answered),
-                       "coverage": len(answered) / len(value_rows),
-                       "correct": correct, "precision": correct / len(answered)})
+                       "coverage": len(answered) / len(value_rows) if value_rows else 0,
+                       "correct": correct,
+                       "precision": correct / len(answered) if answered else None})
     return points
 
 
+def group_points(points):
+    """Merge consecutive thresholds that give the same result, e.g. 0.50-0.80."""
+    groups = []
+    for p in points:
+        if p["precision"] is None:
+            continue
+        if groups and (groups[-1]["answered"], groups[-1]["correct"]) == (p["answered"], p["correct"]):
+            groups[-1]["last"] = p["threshold"]
+        else:
+            groups.append({**p, "first": p["threshold"], "last": p["threshold"]})
+    for g in groups:
+        g["label"] = (f"conf ≥ {g['first']:.2f}" if g["first"] == g["last"]
+                      else f"conf ≥ {g['first']:.2f}–{g['last']:.2f}")
+    return groups
+
+
 def curve_path(source):
-    return ROOT / "docs" / "figures" / f"precision_coverage_{source}.png"
+    return ROOT / "docs" / f"precision_coverage_{source}.png"
 
 
 def plot_curve(points, n_labeled, path, source):
@@ -251,15 +271,16 @@ def plot_curve(points, n_labeled, path, source):
     ink, muted, surface, blue = "#0b0b0b", "#52514e", "#fcfcfb", "#2a78d6"
     fig, ax = plt.subplots(figsize=(7, 4.5), facecolor=surface)
     ax.set_facecolor(surface)
-    xs = [p["coverage"] for p in points]
-    ys = [p["precision"] for p in points]
+    groups = group_points(points)
+    xs = [g["coverage"] for g in groups]
+    ys = [g["precision"] for g in groups]
     ax.plot(xs, ys, color=blue, linewidth=2, marker="o", markersize=8,
             markeredgecolor=surface, markeredgewidth=2)
-    # The curve falls to the right, so the empty side is below-left of each point.
-    for p in points:
-        ax.annotate(f"conf ≥ {p['threshold']}", (p["coverage"], p["precision"]),
-                    textcoords="offset points", xytext=(-8, -8), ha="right", va="top",
-                    fontsize=9, color=muted)
+    # Alternate label sides so neighbouring points never share a label position.
+    for i, g in enumerate(groups):
+        offset, ha, va = ((-10, -10), "right", "top") if i % 2 == 0 else ((10, 10), "left", "bottom")
+        ax.annotate(g["label"], (g["coverage"], g["precision"]), textcoords="offset points",
+                    xytext=offset, ha=ha, va=va, fontsize=9, color=muted)
 
     ax.set_xlim(0, 1.02)
     y_floor = max(0.0, math.floor((min(ys) - 0.05) * 10) / 10)  # zoom in, on a round 10%
@@ -353,15 +374,19 @@ def print_report(rows, unlabeled, source="human"):
             table["accuracy"] = (table["correct"] / table["labeled"]).map("{:.1%}".format)
             print(f"\nAccuracy by {column}:\n{table.to_string()}")
 
+    n_labeled = int((df["gt_status"] == "VALUE").sum())
     points = precision_coverage(rows)
-    if points:
-        n_labeled = int((df["gt_status"] == "VALUE").sum())
-        print(f"\nPrecision vs coverage ({n_labeled} labeled values):")
+    if n_labeled:
+        print(f"\nPrecision vs coverage by APPROVE threshold ({n_labeled} checked values):")
         for p in points:
-            print(f"  confidence >= {p['threshold']}: answered {p['answered']}, "
-                  f"coverage {p['coverage']:.1%}, precision {p['correct']}/{p['answered']} = {p['precision']:.1%}")
+            precision = f"{p['correct']}/{p['answered']} = {p['precision']:.1%}" if p["answered"] else "n/a"
+            print(f"  confidence >= {p['threshold']:.2f}: approved {p['answered']:3}, "
+                  f"coverage {p['coverage']:6.1%}, precision {precision}")
+        levels = sorted({r["confidence"] for r in rows if r["confidence"] is not None}, reverse=True)
+        print(f"  Note: the score takes only {len(levels)} distinct values ({', '.join(str(v) for v in levels)}), "
+              f"so thresholds between them give identical results.")
         if n_labeled < FEW_LABELS:
-            print(f"  (fewer than {FEW_LABELS} labeled values: treat these numbers as not reliable yet)")
+            print(f"  (fewer than {FEW_LABELS} checked values: treat these numbers as not reliable yet)")
         plot_curve(points, n_labeled, curve_path(source), source)
 
     errors = df[df["error_type"].notna()]

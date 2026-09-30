@@ -141,7 +141,7 @@ def test_not_applicable_must_match_status():
 # --- precision vs coverage ---
 
 def test_precision_coverage_points():
-    from src.evaluate import precision_coverage
+    from src.evaluate import group_points, precision_coverage
     rows = [
         {"gt_status": "VALUE", "confidence": Decimal("1.0"), "is_correct": True},
         {"gt_status": "VALUE", "confidence": Decimal("1.0"), "is_correct": True},
@@ -149,7 +149,17 @@ def test_precision_coverage_points():
         {"gt_status": "VALUE", "confidence": None, "is_correct": False},       # pipeline MISSING
         {"gt_status": "NOT_REPORTED", "confidence": None, "is_correct": True},  # not counted
     ]
-    points = precision_coverage(rows)
-    assert [p["threshold"] for p in points] == [Decimal("1.0"), Decimal("0.8")]
-    assert points[0]["coverage"] == 2 / 4 and points[0]["precision"] == 1.0
-    assert points[1]["coverage"] == 3 / 4 and points[1]["precision"] == 2 / 3
+    points = {p["threshold"]: p for p in precision_coverage(rows)}
+    assert len(points) == 10  # 0.50 ... 0.95
+    assert points[Decimal("0.80")]["coverage"] == 3 / 4 and points[Decimal("0.80")]["precision"] == 2 / 3
+    assert points[Decimal("0.85")]["coverage"] == 2 / 4 and points[Decimal("0.85")]["precision"] == 1.0
+
+    groups = group_points(precision_coverage(rows))
+    assert [g["label"] for g in groups] == ["conf ≥ 0.50–0.80", "conf ≥ 0.85–0.95"]
+
+
+def test_precision_is_none_when_nothing_approved():
+    from src.evaluate import precision_coverage
+    rows = [{"gt_status": "VALUE", "confidence": Decimal("0.6"), "is_correct": True}]
+    point = [p for p in precision_coverage(rows) if p["threshold"] == Decimal("0.95")][0]
+    assert point["answered"] == 0 and point["precision"] is None
