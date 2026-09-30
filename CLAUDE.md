@@ -116,12 +116,13 @@ ledgerlens/
   status ∈ {SELECTED, MISSING, NOT_APPLICABLE, AMBIGUOUS}
 - validation_results(id, company_id, fiscal_year, check_name, passed, expected, actual,
   difference, tolerance, message)
-- ground_truth_results(id, financial_value_id, expected_value, difference,
-  relative_error, is_correct, error_type)
+- ground_truth_results(id, financial_value_id, gt_status, label_method, expected_value,
+  difference, relative_error, is_correct, error_type)
 
 ## Error taxonomy
 PERIOD_MISMATCH, UNIT_MISMATCH, DUPLICATE_FACT, WRONG_XBRL_TAG, MISSING_VALUE,
-SIGN_ERROR, ROUNDING_DIFFERENCE, ACCOUNTING_INCONSISTENCY, RESTATEMENT, NOT_APPLICABLE
+SIGN_ERROR, ROUNDING_DIFFERENCE, ACCOUNTING_INCONSISTENCY, RESTATEMENT, NOT_APPLICABLE,
+UNCLASSIFIED (wrong, but no clear automatic cause; review by hand)
 
 ## Roadmap (one stage at a time)
 0. Setup (repo, venv, Docker Postgres, .env, .gitignore)
@@ -136,4 +137,4 @@ SIGN_ERROR, ROUNDING_DIFFERENCE, ACCOUNTING_INCONSISTENCY, RESTATEMENT, NOT_APPL
 9. README with real results and limitations
 Later (only if 0-9 are done): more companies/metrics, dashboard.
 
-Current stage: 5
+Current stage: 7

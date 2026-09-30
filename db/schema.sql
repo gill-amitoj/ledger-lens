@@ -1,5 +1,5 @@
 -- LedgerLens schema.
--- ground_truth_results is added in Stage 7.
+-- All tables. Apply with: python src/db.py --init
 -- Money values use NUMERIC: exact decimals, never rounded.
 
 CREATE TABLE IF NOT EXISTS companies (
@@ -74,4 +74,22 @@ CREATE TABLE IF NOT EXISTS validation_results (
     tolerance   NUMERIC,
     message     TEXT,
     UNIQUE (company_id, fiscal_year, check_name)
+);
+
+-- Comparison of each hand-labeled value (data/ground_truth.csv) with the pipeline.
+-- Fully recomputed by src/evaluate.py; the CSV is the source of truth.
+-- ON DELETE CASCADE: re-running the pipeline replaces financial_values, which
+-- removes stale evaluation rows instead of blocking the delete.
+CREATE TABLE IF NOT EXISTS ground_truth_results (
+    id                 SERIAL PRIMARY KEY,
+    financial_value_id INTEGER NOT NULL UNIQUE
+        REFERENCES financial_values(id) ON DELETE CASCADE,
+    gt_status          TEXT    NOT NULL
+        CHECK (gt_status IN ('VALUE', 'NOT_REPORTED', 'NOT_APPLICABLE')),
+    label_method       TEXT,             -- READ (printed line) or COMPUTED (added up by hand)
+    expected_value     NUMERIC,
+    difference         NUMERIC,          -- pipeline value - expected value
+    relative_error     NUMERIC,          -- |difference| / |expected value|
+    is_correct         BOOLEAN NOT NULL,
+    error_type         TEXT
 );

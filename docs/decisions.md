@@ -141,3 +141,33 @@ Format: date — decision. Alternatives. Reason.
 - **Decision:** POSSIBLE RESTATEMENT only if a later 10-K reports a different value under the SAME tag as the chosen one.
 - **Alternatives:** (previous behavior) any tag in the metric's list.
 - **Reason:** the old rule produced 6 false flags, e.g. CAT's $160M CostOfGoodsAndServicesSold sub-line in a later filing was flagged as a restatement of $42.8B CostOfRevenue. A different tag is a different concept, not a restatement.
+
+## 2026-09-29 — Stage 7: blind labeling
+- **Decision:** the ground-truth template contains only keys (ticker, year, metric, period end, which 10-K) and blank label columns. No pipeline values or statuses.
+- **Alternatives:** show the pipeline value next to the blank column.
+- **Reason:** seeing our answer anchors the labeler and inflates measured accuracy. Blind labeling is standard in annotation studies.
+
+## 2026-09-29 — Values entered as printed + scale
+- **Decision:** `value_as_printed` (e.g. `416,161`, parentheses = negative) + `scale` (units/thousands/millions/billions); the code multiplies.
+- **Alternatives:** full dollars.
+- **Reason:** fewer typing errors (no counting zeros); a missed zero would look like a fake UNIT_MISMATCH.
+
+## 2026-09-29 — Correct = within half a printed unit
+- **Decision:** is_correct if |pipeline − expected| <= scale / 2 (e.g. $0.5M when printed in millions). A non-zero difference within that is labeled ROUNDING_DIFFERENCE but still correct.
+- **Alternatives:** exact match; within 0.1%.
+- **Reason:** anything within half a printed unit is invisible in the 10-K (display rounding). Anything bigger is a real difference.
+
+## 2026-09-29 — Derived values are labeled by hand calculation (COMPUTED)
+- **Decision:** when the 10-K doesn't print a line (e.g. AMZN total liabilities), the labeler adds up the lines and sets label_method = COMPUTED. The guide says NOT to use "total liabilities and equity − equity", which would repeat the pipeline's method.
+- **Alternatives:** mark NOT_REPORTED and exclude derived values.
+- **Reason:** an independent check of the derivations; the report shows READ vs COMPUTED accuracy separately.
+
+## 2026-09-29 — Evaluation is fully recomputed; CSV is the source of truth
+- **Decision:** `ground_truth_results.financial_value_id` uses ON DELETE CASCADE; `evaluate.py` deletes and rewrites all results each run. Two extra columns: gt_status and label_method.
+- **Alternatives:** link by (company, year, metric) instead of id; keep evaluation history.
+- **Reason:** solves the Stage 4 id problem simply: pipeline re-runs can't be blocked, and labels live in the CSV (in git), never only in the database. Re-run evaluate after each pipeline run.
+
+## 2026-09-29 — Automatic error types: clear evidence only
+- **Decision:** for a wrong value, in order: SIGN_ERROR (sign flipped), UNIT_MISMATCH (off by 1000x), PERIOD_MISMATCH (expected matches a NOT_ANNUAL candidate), WRONG_XBRL_TAG (matches another tag), RESTATEMENT (matches a later filing / 10-K/A). Otherwise UNCLASSIFIED (added to the taxonomy) for manual review. No value from pipeline: MISSING_VALUE, DUPLICATE_FACT (AMBIGUOUS and the answer was among the candidates), or NOT_APPLICABLE (status mismatch).
+- **Alternatives:** label every error by hand.
+- **Reason:** automatic where the evidence is unambiguous; UNCLASSIFIED keeps it honest rather than guessing.
