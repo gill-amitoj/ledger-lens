@@ -261,3 +261,8 @@ Format: date — decision. Alternatives. Reason.
 - **Decision:** report every threshold 0.50, 0.55 ... 0.95 (as the Stage 8 prompt asks), with a note that the score has only 3 distinct values so many thresholds are identical; the plot groups identical points ("conf >= 0.50-0.80"). Plots move to `docs/precision_coverage_<source>.png` (was docs/figures/).
 - **Alternatives:** only the distinct score levels.
 - **Reason:** matches the prompt while being honest that the extra thresholds add no information.
+
+## 2026-09-29 — Pin exact dependency versions
+- **Decision:** `requirements.txt` pins the versions installed in `.venv` (requests 2.34.2, psycopg[binary] 3.3.6, python-dotenv 1.2.3, PyYAML 6.0.3, pandas 3.0.6, pytest 9.1.1, matplotlib 3.11.2). Verified with a fresh venv: installs cleanly and all tests pass.
+- **Alternatives:** unpinned.
+- **Reason:** reproducibility: a later release (e.g. pandas) could change behaviour or break the code.
