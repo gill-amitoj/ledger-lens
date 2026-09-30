@@ -211,3 +211,13 @@ Format: date — decision. Alternatives. Reason.
 - **Decision:** `explore.py --ticker --tag` prints ALL facts for the tag (all forms, all units), sorted by end date, with two added columns: `period_fy` (fiscal year of the period, from the 10-K period ends) and `fy_label_ok`. A period older than the earliest known 10-K, or more than a year after the latest, is `?` (never guessed).
 - **Alternatives:** the earlier filtered sections (fy=2025 10-Ks only, etc.).
 - **Reason:** the Stage 2 goal is to see the trap in the raw data; filtering hid most of it. The first version guessed the fiscal year for old periods and mislabeled JNJ's 2017 Q4 as FY2018; fixed and covered by a test.
+
+## 2026-09-29 — Stage 5 catch-up: gross profit check, sign checks, core-metrics check
+- **Decision:** add `gross_profit_identity` (revenue − cost_of_revenue = gross_profit, within 0.1% of revenue); `*_not_negative` for cost_of_revenue, total_liabilities, cash; `core_metrics_present` (revenue, net_income, total_assets must be SELECTED; never skipped; its `inputs` lists only the missing metrics so confidence doesn't penalize the ones found). 11 checks per company-year.
+- **Alternatives:** exact gross-profit match; a duplicate-values check; a unit-is-USD check (not chosen: the pipeline only collects USD facts, so it could never fail and would inflate pass counts).
+- **Reason:** covers the Stage 5 prompt's gross profit and sanity checks. Result on real data: 291 pass, 0 fail, 39 skipped; gross profit matched exactly in all 15 company-years where it could run.
+
+## 2026-09-29 — Validation tests driven by fixture JSON, incl. planted errors
+- **Decision:** `tests/fixtures/validation_cases.json` holds named cases (incl. assets 100 / liabilities 80 / equity 10 must fail); `BadCo` fixture (companyfacts + submissions) plants three errors (unbalanced sheet, gross profit mismatch, negative cash) and runs through the real selection + validation code.
+- **Alternatives:** inline test dicts only.
+- **Reason:** the Stage 5 prompt asks for fixture files with deliberately bad data. Since real data produced 0 failures, these tests are the proof that failures ARE caught.

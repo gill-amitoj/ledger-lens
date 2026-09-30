@@ -1,0 +1,56 @@
+{
+  "_comment": "Hand-made validation cases. All numbers are made up. expect: check_name -> true (pass), false (fail), null (skipped).",
+  "cases": [
+    {
+      "name": "unbalanced balance sheet: assets 100, liabilities 80, equity 10",
+      "values": {"total_assets": 100, "total_liabilities": 80, "total_equity": 10},
+      "expect": {"balance_sheet_identity": false}
+    },
+    {
+      "name": "balanced balance sheet",
+      "values": {"total_assets": 100, "total_liabilities": 80, "total_equity": 20},
+      "expect": {"balance_sheet_identity": true}
+    },
+    {
+      "name": "balance sheet off by rounding only (0.1% of 1,000,000 = 1,000)",
+      "values": {"total_assets": 1000000, "total_liabilities": 600000, "total_equity": 400900},
+      "expect": {"balance_sheet_identity": true}
+    },
+    {
+      "name": "gross profit mismatch: revenue 100, cost 60, gross profit 50",
+      "values": {"revenue": 100, "cost_of_revenue": 60, "gross_profit": 50},
+      "expect": {"gross_profit_identity": false}
+    },
+    {
+      "name": "gross profit consistent",
+      "values": {"revenue": 100, "cost_of_revenue": 60, "gross_profit": 40},
+      "expect": {"gross_profit_identity": true}
+    },
+    {
+      "name": "no gross profit reported (like AMZN): check skipped, not failed",
+      "values": {"revenue": 100, "cost_of_revenue": 60},
+      "expect": {"gross_profit_identity": null}
+    },
+    {
+      "name": "negative cash and liabilities are impossible",
+      "values": {"cash": -5, "total_liabilities": -1, "cost_of_revenue": 0},
+      "expect": {"cash_not_negative": false, "total_liabilities_not_negative": false,
+                 "cost_of_revenue_not_negative": true}
+    },
+    {
+      "name": "cash larger than total assets",
+      "values": {"cash": 200, "total_assets": 100},
+      "expect": {"cash_le_total_assets": false}
+    },
+    {
+      "name": "negative revenue (sign error)",
+      "values": {"revenue": -100},
+      "expect": {"revenue_positive": false}
+    },
+    {
+      "name": "core metric missing (no net income)",
+      "values": {"revenue": 100, "total_assets": 100},
+      "expect": {"core_metrics_present": false}
+    }
+  ]
+}

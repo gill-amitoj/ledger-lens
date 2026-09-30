@@ -52,13 +52,58 @@ def test_positive_check_catches_sign_error():
     assert "sign error" in result["message"]
 
 
-def test_run_all_checks_returns_every_check_even_with_no_values():
-    results = run_all_checks({})
-    assert len(results) == 6
-    assert all(r["passed"] is None for r in results)
+def test_run_all_checks_with_no_values_skips_all_but_core_check():
+    results = {r["check_name"]: r["passed"] for r in run_all_checks({})}
+    assert len(results) == 11
+    assert results.pop("core_metrics_present") is False
+    assert all(passed is None for passed in results.values())
 
 
 def test_balance_sheet_message_warns_when_liabilities_derived():
     result = check_balance_sheet(BALANCED, derived_metrics={"total_liabilities"})
     assert result["passed"] is True
     assert "partly circular" in result["message"]
+
+
+# --- cases from tests/fixtures/validation_cases.json ---
+
+import json
+from pathlib import Path
+
+import pytest
+
+FIXTURES = Path(__file__).parent / "fixtures"
+CASES = json.loads((FIXTURES / "validation_cases.json").read_text())["cases"]
+
+
+@pytest.mark.parametrize("case", CASES, ids=[c["name"] for c in CASES])
+def test_fixture_case(case):
+    results = {r["check_name"]: r["passed"] for r in run_all_checks(case["values"])}
+    for check_name, expected in case["expect"].items():
+        assert results[check_name] is expected, f"{check_name}: expected {expected}, got {results[check_name]}"
+
+
+# --- end to end: BadCo's planted errors go through the real selection code ---
+
+def test_badco_planted_errors_are_caught():
+    from src import companies, pipeline
+
+    facts = json.loads((FIXTURES / "badco_companyfacts.json").read_text())
+    submissions = json.loads((FIXTURES / "badco_submissions.json").read_text())
+    filing = companies.list_10k_filings(submissions, facts)[0]
+    year = pipeline.select_year(facts, filing, pipeline.load_yaml("metrics.yaml"), "standard", {})
+
+    values = {m: r["value"] for m, r in year.items() if r["status"] == "SELECTED"}
+    derived = {m for m, r in year.items() if r["is_derived"]}
+    results = {r["check_name"]: r["passed"] for r in run_all_checks(values, derived)}
+
+    # The three planted errors fail...
+    assert results["balance_sheet_identity"] is False    # 80 + 10 != 100
+    assert results["gross_profit_identity"] is False     # 100 - 60 != 50
+    assert results["cash_not_negative"] is False         # cash = -5
+    # ...and everything else passes.
+    for name in ["cash_le_total_assets", "stockholders_equity_le_total_assets",
+                 "operating_income_le_revenue", "revenue_positive", "total_assets_positive",
+                 "cost_of_revenue_not_negative", "total_liabilities_not_negative",
+                 "core_metrics_present"]:
+        assert results[name] is True, name

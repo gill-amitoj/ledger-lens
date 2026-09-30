@@ -1,0 +1,10 @@
+{
+  "name": "BadCo (test fixture with planted errors, values are made up)",
+  "sic": "3571",
+  "filings": {"recent": {
+    "form": ["10-K"],
+    "accessionNumber": ["0000000009-25-000001"],
+    "filingDate": ["2025-02-15"],
+    "reportDate": ["2024-12-31"]
+  }}
+}
