@@ -16,6 +16,10 @@ class FakeResponse:
     def json(self):
         return self._data
 
+    @property
+    def content(self):
+        return str(self._data).encode()
+
 
 @pytest.fixture(autouse=True)
 def setup(monkeypatch):
@@ -112,3 +116,13 @@ def test_stats_count_requests_and_cache_hits(monkeypatch, tmp_path):
     sec_client.fetch_json("https://example.test", cache_file)   # cache hit
     assert sec_client.stats["http_requests"] - before["http_requests"] == 2
     assert sec_client.stats["cache_hits"] - before["cache_hits"] == 1
+
+
+def test_fetch_text_caches_documents(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(sec_client.requests, "get",
+                        fake_get_returning([FakeResponse(200, "<html>10-K</html>")], calls))
+    cache_file = tmp_path / "doc.htm"
+    assert sec_client.fetch_text("https://example.test", cache_file) == "<html>10-K</html>"
+    assert sec_client.fetch_text("https://example.test", cache_file) == "<html>10-K</html>"
+    assert len(calls) == 1

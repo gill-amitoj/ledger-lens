@@ -1,0 +1,301 @@
+ticker,fiscal_year,metric,period_end,source_accession,filing_url,gt_status,value_as_printed,scale,label_method,source_location,notes
+AAPL,2025,revenue,2025-09-27,0000320193-25-000079,https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/,VALUE,416161,millions,READ,table 14: Total net sales,machine-read
+AAPL,2025,cost_of_revenue,2025-09-27,0000320193-25-000079,https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/,VALUE,220960,millions,READ,table 22: Total cost of sales,machine-read
+AAPL,2025,gross_profit,2025-09-27,0000320193-25-000079,https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/,VALUE,195201,millions,READ,table 16: Total gross margin,machine-read
+AAPL,2025,operating_income,2025-09-27,0000320193-25-000079,https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/,VALUE,133050,millions,READ,table 22: Operating income,machine-read
+AAPL,2025,net_income,2025-09-27,0000320193-25-000079,https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/,VALUE,112010,millions,READ,table 22: Net income,machine-read
+AAPL,2025,total_assets,2025-09-27,0000320193-25-000079,https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/,VALUE,359241,millions,READ,table 24: Total assets,machine-read
+AAPL,2025,total_liabilities,2025-09-27,0000320193-25-000079,https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/,VALUE,285508,millions,READ,table 24: Total liabilities,machine-read
+AAPL,2025,total_equity,2025-09-27,0000320193-25-000079,https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/,VALUE,73733,millions,READ,table 24: Total shareholders’ equity,machine-read
+AAPL,2025,stockholders_equity,2025-09-27,0000320193-25-000079,https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/,VALUE,73733,millions,READ,table 24: Total shareholders’ equity,machine-read
+AAPL,2025,cash,2025-09-27,0000320193-25-000079,https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/,VALUE,35934,millions,READ,table 24: Cash and cash equivalents,machine-read
+AAPL,2024,revenue,2024-09-28,0000320193-24-000123,https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/,VALUE,391035,millions,READ,table 14: Total net sales,machine-read
+AAPL,2024,cost_of_revenue,2024-09-28,0000320193-24-000123,https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/,VALUE,210352,millions,READ,table 22: Total cost of sales,machine-read
+AAPL,2024,gross_profit,2024-09-28,0000320193-24-000123,https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/,VALUE,180683,millions,READ,table 16: Total gross margin,machine-read
+AAPL,2024,operating_income,2024-09-28,0000320193-24-000123,https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/,VALUE,123216,millions,READ,table 22: Operating income,machine-read
+AAPL,2024,net_income,2024-09-28,0000320193-24-000123,https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/,VALUE,93736,millions,READ,table 22: Net income,machine-read
+AAPL,2024,total_assets,2024-09-28,0000320193-24-000123,https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/,VALUE,364980,millions,READ,table 24: Total assets,machine-read
+AAPL,2024,total_liabilities,2024-09-28,0000320193-24-000123,https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/,VALUE,308030,millions,READ,table 24: Total liabilities,machine-read
+AAPL,2024,total_equity,2024-09-28,0000320193-24-000123,https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/,VALUE,56950,millions,READ,table 24: Total shareholders’ equity,machine-read
+AAPL,2024,stockholders_equity,2024-09-28,0000320193-24-000123,https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/,VALUE,56950,millions,READ,table 24: Total shareholders’ equity,machine-read
+AAPL,2024,cash,2024-09-28,0000320193-24-000123,https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/,VALUE,29943,millions,READ,table 24: Cash and cash equivalents,machine-read
+AAPL,2023,revenue,2023-09-30,0000320193-23-000106,https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/,VALUE,383285,millions,READ,table 14: Total net sales,machine-read
+AAPL,2023,cost_of_revenue,2023-09-30,0000320193-23-000106,https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/,VALUE,214137,millions,READ,table 22: Total cost of sales,machine-read
+AAPL,2023,gross_profit,2023-09-30,0000320193-23-000106,https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/,VALUE,169148,millions,READ,table 16: Total gross margin,machine-read
+AAPL,2023,operating_income,2023-09-30,0000320193-23-000106,https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/,VALUE,114301,millions,READ,table 22: Operating income,machine-read
+AAPL,2023,net_income,2023-09-30,0000320193-23-000106,https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/,VALUE,96995,millions,READ,table 22: Net income,machine-read
+AAPL,2023,total_assets,2023-09-30,0000320193-23-000106,https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/,VALUE,352583,millions,READ,table 24: Total assets,machine-read
+AAPL,2023,total_liabilities,2023-09-30,0000320193-23-000106,https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/,VALUE,290437,millions,READ,table 24: Total liabilities,machine-read
+AAPL,2023,total_equity,2023-09-30,0000320193-23-000106,https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/,VALUE,62146,millions,READ,table 24: Total shareholders’ equity,machine-read
+AAPL,2023,stockholders_equity,2023-09-30,0000320193-23-000106,https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/,VALUE,62146,millions,READ,table 24: Total shareholders’ equity,machine-read
+AAPL,2023,cash,2023-09-30,0000320193-23-000106,https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/,VALUE,29965,millions,READ,table 24: Cash and cash equivalents,machine-read
+AMZN,2025,revenue,2025-12-31,0001018724-26-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/,VALUE,716924,millions,READ,table 35: Total net sales,machine-read
+AMZN,2025,cost_of_revenue,2025-12-31,0001018724-26-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/,VALUE,356414,millions,READ,table 25: Cost of sales,machine-read
+AMZN,2025,gross_profit,2025-12-31,0001018724-26-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/,,,,,,NOT_FOUND: no row with a matching label
+AMZN,2025,operating_income,2025-12-31,0001018724-26-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/,VALUE,79975,millions,READ,table 35: Operating income,machine-read
+AMZN,2025,net_income,2025-12-31,0001018724-26-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/,VALUE,77670,millions,READ,table 34: Net income,machine-read
+AMZN,2025,total_assets,2025-12-31,0001018724-26-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/,VALUE,818042,millions,READ,table 37: Total assets,machine-read
+AMZN,2025,total_liabilities,2025-12-31,0001018724-26-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/,,,,,,NOT_FOUND: no row with a matching label
+AMZN,2025,total_equity,2025-12-31,0001018724-26-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/,VALUE,411065,millions,READ,table 37: Total stockholders’ equity,machine-read
+AMZN,2025,stockholders_equity,2025-12-31,0001018724-26-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/,VALUE,411065,millions,READ,table 37: Total stockholders’ equity,machine-read
+AMZN,2025,cash,2025-12-31,0001018724-26-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/,VALUE,86810,millions,READ,table 37: Cash and cash equivalents,machine-read
+AMZN,2024,revenue,2024-12-31,0001018724-25-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/,VALUE,637959,millions,READ,table 37: Total net sales,machine-read
+AMZN,2024,cost_of_revenue,2024-12-31,0001018724-25-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/,VALUE,326288,millions,READ,table 25: Cost of sales,machine-read
+AMZN,2024,gross_profit,2024-12-31,0001018724-25-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/,,,,,,NOT_FOUND: no row with a matching label
+AMZN,2024,operating_income,2024-12-31,0001018724-25-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/,VALUE,68593,millions,READ,table 37: Operating income,machine-read
+AMZN,2024,net_income,2024-12-31,0001018724-25-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/,VALUE,59248,millions,READ,table 36: Net income (loss),machine-read
+AMZN,2024,total_assets,2024-12-31,0001018724-25-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/,VALUE,624894,millions,READ,table 39: Total assets,machine-read
+AMZN,2024,total_liabilities,2024-12-31,0001018724-25-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/,,,,,,NOT_FOUND: no row with a matching label
+AMZN,2024,total_equity,2024-12-31,0001018724-25-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/,VALUE,285970,millions,READ,table 39: Total stockholders’ equity,machine-read
+AMZN,2024,stockholders_equity,2024-12-31,0001018724-25-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/,VALUE,285970,millions,READ,table 39: Total stockholders’ equity,machine-read
+AMZN,2024,cash,2024-12-31,0001018724-25-000004,https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/,VALUE,78779,millions,READ,table 39: Cash and cash equivalents,machine-read
+AMZN,2023,revenue,2023-12-31,0001018724-24-000008,https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/,VALUE,574785,millions,READ,table 37: Total net sales,machine-read
+AMZN,2023,cost_of_revenue,2023-12-31,0001018724-24-000008,https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/,VALUE,304739,millions,READ,table 26: Cost of sales,machine-read
+AMZN,2023,gross_profit,2023-12-31,0001018724-24-000008,https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/,VALUE,-1424,millions,READ,table 44: Gross profit,machine-read
+AMZN,2023,operating_income,2023-12-31,0001018724-24-000008,https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/,VALUE,36852,millions,READ,table 37: Operating income,machine-read
+AMZN,2023,net_income,2023-12-31,0001018724-24-000008,https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/,VALUE,30425,millions,READ,table 36: Net income (loss),machine-read
+AMZN,2023,total_assets,2023-12-31,0001018724-24-000008,https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/,VALUE,527854,millions,READ,table 39: Total assets,machine-read
+AMZN,2023,total_liabilities,2023-12-31,0001018724-24-000008,https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/,VALUE,5904,millions,READ,table 45: Total liabilities,machine-read
+AMZN,2023,total_equity,2023-12-31,0001018724-24-000008,https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/,VALUE,201875,millions,READ,table 39: Total stockholders’ equity,machine-read
+AMZN,2023,stockholders_equity,2023-12-31,0001018724-24-000008,https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/,VALUE,201875,millions,READ,table 39: Total stockholders’ equity,machine-read
+AMZN,2023,cash,2023-12-31,0001018724-24-000008,https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/,VALUE,73387,millions,READ,table 39: Cash and cash equivalents,machine-read
+CAT,2025,revenue,2025-12-31,0000018230-26-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/,VALUE,67589,millions,READ,table 41: Total sales and revenues,machine-read
+CAT,2025,cost_of_revenue,2025-12-31,0000018230-26-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/,VALUE,44752,millions,READ,table 41: Cost of goods sold,machine-read
+CAT,2025,gross_profit,2025-12-31,0000018230-26-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/,,,,,,NOT_FOUND: no row with a matching label
+CAT,2025,operating_income,2025-12-31,0000018230-26-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/,VALUE,11151,millions,READ,table 41: Operating profit,machine-read
+CAT,2025,net_income,2025-12-31,0000018230-26-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/,VALUE,8884,millions,READ,table 41: Profit 1,machine-read
+CAT,2025,total_assets,2025-12-31,0000018230-26-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/,VALUE,98585,millions,READ,table 45: Total assets,machine-read
+CAT,2025,total_liabilities,2025-12-31,0000018230-26-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/,VALUE,77267,millions,READ,table 45: Total liabilities,machine-read
+CAT,2025,total_equity,2025-12-31,0000018230-26-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/,VALUE,21318,millions,READ,table 45: Total shareholders’ equity,machine-read
+CAT,2025,stockholders_equity,2025-12-31,0000018230-26-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/,VALUE,21318,millions,READ,table 45: Total shareholders’ equity,machine-read
+CAT,2025,cash,2025-12-31,0000018230-26-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/,VALUE,9980,millions,READ,table 45: Cash and cash equivalents,machine-read
+CAT,2024,revenue,2024-12-31,0000018230-25-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/,VALUE,64809,millions,READ,table 41: Total sales and revenues,machine-read
+CAT,2024,cost_of_revenue,2024-12-31,0000018230-25-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/,VALUE,40199,millions,READ,table 41: Cost of goods sold,machine-read
+CAT,2024,gross_profit,2024-12-31,0000018230-25-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/,,,,,,NOT_FOUND: no row with a matching label
+CAT,2024,operating_income,2024-12-31,0000018230-25-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/,VALUE,13072,millions,READ,table 41: Operating profit,machine-read
+CAT,2024,net_income,2024-12-31,0000018230-25-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/,VALUE,10792,millions,READ,table 41: Profit 1,machine-read
+CAT,2024,total_assets,2024-12-31,0000018230-25-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/,VALUE,87764,millions,READ,table 45: Total assets,machine-read
+CAT,2024,total_liabilities,2024-12-31,0000018230-25-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/,VALUE,68270,millions,READ,table 45: Total liabilities,machine-read
+CAT,2024,total_equity,2024-12-31,0000018230-25-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/,VALUE,19494,millions,READ,table 45: Total shareholders’ equity,machine-read
+CAT,2024,stockholders_equity,2024-12-31,0000018230-25-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/,VALUE,19494,millions,READ,table 45: Total shareholders’ equity,machine-read
+CAT,2024,cash,2024-12-31,0000018230-25-000008,https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/,VALUE,6889,millions,READ,table 45: Cash and cash equivalents,machine-read
+CAT,2023,revenue,2023-12-31,0000018230-24-000009,https://www.sec.gov/Archives/edgar/data/18230/000001823024000009/,VALUE,67060,millions,READ,table 39: Total sales and revenues,machine-read
+CAT,2023,cost_of_revenue,2023-12-31,0000018230-24-000009,https://www.sec.gov/Archives/edgar/data/18230/000001823024000009/,VALUE,42767,millions,READ,table 39: Cost of goods sold,machine-read
+CAT,2023,gross_profit,2023-12-31,0000018230-24-000009,https://www.sec.gov/Archives/edgar/data/18230/000001823024000009/,,,,,,NOT_FOUND: no row with a matching label
+CAT,2023,operating_income,2023-12-31,0000018230-24-000009,https://www.sec.gov/Archives/edgar/data/18230/000001823024000009/,VALUE,12966,millions,READ,table 39: Operating profit,machine-read
+CAT,2023,net_income,2023-12-31,0000018230-24-000009,https://www.sec.gov/Archives/edgar/data/18230/000001823024000009/,VALUE,10335,millions,READ,table 39: Profit 1,machine-read
+CAT,2023,total_assets,2023-12-31,0000018230-24-000009,https://www.sec.gov/Archives/edgar/data/18230/000001823024000009/,VALUE,87476,millions,READ,table 43: Total assets,machine-read
+CAT,2023,total_liabilities,2023-12-31,0000018230-24-000009,https://www.sec.gov/Archives/edgar/data/18230/000001823024000009/,VALUE,67973,millions,READ,table 43: Total liabilities,machine-read
+CAT,2023,total_equity,2023-12-31,0000018230-24-000009,https://www.sec.gov/Archives/edgar/data/18230/000001823024000009/,VALUE,19503,millions,READ,table 43: Total shareholders’ equity,machine-read
+CAT,2023,stockholders_equity,2023-12-31,0000018230-24-000009,https://www.sec.gov/Archives/edgar/data/18230/000001823024000009/,VALUE,19503,millions,READ,table 43: Total shareholders’ equity,machine-read
+CAT,2023,cash,2023-12-31,0000018230-24-000009,https://www.sec.gov/Archives/edgar/data/18230/000001823024000009/,VALUE,6978,millions,READ,table 43: Cash and cash equivalents,machine-read
+JNJ,2025,revenue,2025-12-28,0000200406-26-000016,https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/,VALUE,94193,millions,READ,table 75: Sales to customers,machine-read
+JNJ,2025,cost_of_revenue,2025-12-28,0000200406-26-000016,https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/,VALUE,30256,millions,READ,table 75: Cost of products sold,machine-read
+JNJ,2025,gross_profit,2025-12-28,0000200406-26-000016,https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/,VALUE,63937,millions,READ,table 75: Gross profit,machine-read
+JNJ,2025,operating_income,2025-12-28,0000200406-26-000016,https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/,,,,,,NOT_FOUND: no row with a matching label
+JNJ,2025,net_income,2025-12-28,0000200406-26-000016,https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/,VALUE,26804,millions,READ,table 75: Net earnings,machine-read
+JNJ,2025,total_assets,2025-12-28,0000200406-26-000016,https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/,VALUE,199210,millions,READ,table 73: Total assets,machine-read
+JNJ,2025,total_liabilities,2025-12-28,0000200406-26-000016,https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/,VALUE,117666,millions,READ,table 73: Total liabilities,machine-read
+JNJ,2025,total_equity,2025-12-28,0000200406-26-000016,https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/,VALUE,81544,millions,READ,table 73: Total shareholders’ equity,machine-read
+JNJ,2025,stockholders_equity,2025-12-28,0000200406-26-000016,https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/,VALUE,81544,millions,READ,table 73: Total shareholders’ equity,machine-read
+JNJ,2025,cash,2025-12-28,0000200406-26-000016,https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/,VALUE,0.2,billions,READ,table 187: Cash and cash equivalents,machine-read
+JNJ,2024,revenue,2024-12-29,0000200406-25-000038,https://www.sec.gov/Archives/edgar/data/200406/000020040625000038/,VALUE,88821,millions,READ,table 77: Sales to customers,machine-read
+JNJ,2024,cost_of_revenue,2024-12-29,0000200406-25-000038,https://www.sec.gov/Archives/edgar/data/200406/000020040625000038/,VALUE,27471,millions,READ,table 77: Cost of products sold,machine-read
+JNJ,2024,gross_profit,2024-12-29,0000200406-25-000038,https://www.sec.gov/Archives/edgar/data/200406/000020040625000038/,VALUE,61350,millions,READ,table 77: Gross profit,machine-read
+JNJ,2024,operating_income,2024-12-29,0000200406-25-000038,https://www.sec.gov/Archives/edgar/data/200406/000020040625000038/,,,,,,NOT_FOUND: no row with a matching label
+JNJ,2024,net_income,2024-12-29,0000200406-25-000038,https://www.sec.gov/Archives/edgar/data/200406/000020040625000038/,VALUE,14066,millions,READ,table 77: Net earnings,machine-read
+JNJ,2024,total_assets,2024-12-29,0000200406-25-000038,https://www.sec.gov/Archives/edgar/data/200406/000020040625000038/,VALUE,180104,millions,READ,table 75: Total assets,machine-read
+JNJ,2024,total_liabilities,2024-12-29,0000200406-25-000038,https://www.sec.gov/Archives/edgar/data/200406/000020040625000038/,VALUE,108614,millions,READ,table 75: Total liabilities,machine-read
+JNJ,2024,total_equity,2024-12-29,0000200406-25-000038,https://www.sec.gov/Archives/edgar/data/200406/000020040625000038/,VALUE,71490,millions,READ,table 75: Total shareholders’ equity,machine-read
+JNJ,2024,stockholders_equity,2024-12-29,0000200406-25-000038,https://www.sec.gov/Archives/edgar/data/200406/000020040625000038/,VALUE,71490,millions,READ,table 75: Total shareholders’ equity,machine-read
+JNJ,2024,cash,2024-12-29,0000200406-25-000038,https://www.sec.gov/Archives/edgar/data/200406/000020040625000038/,,,,,,NOT_FOUND: no row with a matching label
+JNJ,2023,revenue,2023-12-31,0000200406-24-000013,https://www.sec.gov/Archives/edgar/data/200406/000020040624000013/,VALUE,85159,millions,READ,table 75: Sales to customers,machine-read
+JNJ,2023,cost_of_revenue,2023-12-31,0000200406-24-000013,https://www.sec.gov/Archives/edgar/data/200406/000020040624000013/,VALUE,26553,millions,READ,table 75: Cost of products sold,machine-read
+JNJ,2023,gross_profit,2023-12-31,0000200406-24-000013,https://www.sec.gov/Archives/edgar/data/200406/000020040624000013/,VALUE,58606,millions,READ,table 75: Gross profit,machine-read
+JNJ,2023,operating_income,2023-12-31,0000200406-24-000013,https://www.sec.gov/Archives/edgar/data/200406/000020040624000013/,,,,,,NOT_FOUND: no row with a matching label
+JNJ,2023,net_income,2023-12-31,0000200406-24-000013,https://www.sec.gov/Archives/edgar/data/200406/000020040624000013/,VALUE,35153,millions,READ,table 75: Net earnings,machine-read
+JNJ,2023,total_assets,2023-12-31,0000200406-24-000013,https://www.sec.gov/Archives/edgar/data/200406/000020040624000013/,VALUE,167558,millions,READ,table 73: Total assets,machine-read
+JNJ,2023,total_liabilities,2023-12-31,0000200406-24-000013,https://www.sec.gov/Archives/edgar/data/200406/000020040624000013/,VALUE,98784,millions,READ,table 73: Total liabilities,machine-read
+JNJ,2023,total_equity,2023-12-31,0000200406-24-000013,https://www.sec.gov/Archives/edgar/data/200406/000020040624000013/,VALUE,68774,millions,READ,table 73: Total shareholders’ equity,machine-read
+JNJ,2023,stockholders_equity,2023-12-31,0000200406-24-000013,https://www.sec.gov/Archives/edgar/data/200406/000020040624000013/,VALUE,68774,millions,READ,table 73: Total shareholders’ equity,machine-read
+JNJ,2023,cash,2023-12-31,0000200406-24-000013,https://www.sec.gov/Archives/edgar/data/200406/000020040624000013/,VALUE,1238,millions,READ,table 195: Cash and cash equivalents,machine-read
+JPM,2025,revenue,2025-12-31,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/,VALUE,182447,millions,READ,table 64: Total net revenue,machine-read
+JPM,2025,cost_of_revenue,2025-12-31,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/,,,,,,NOT_FOUND: no row with a matching label
+JPM,2025,gross_profit,2025-12-31,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/,,,,,,NOT_FOUND: no row with a matching label
+JPM,2025,operating_income,2025-12-31,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/,,,,,,NOT_FOUND: no row with a matching label
+JPM,2025,net_income,2025-12-31,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/,VALUE,57048,millions,READ,table 64: Net income,machine-read
+JPM,2025,total_assets,2025-12-31,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/,VALUE,4424900,millions,READ,table 64: Total assets,machine-read
+JPM,2025,total_liabilities,2025-12-31,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/,VALUE,28642,millions,READ,table 333: Total liabilities,machine-read
+JPM,2025,total_equity,2025-12-31,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/,VALUE,362438,millions,READ,table 64: Total stockholders’ equity,machine-read
+JPM,2025,stockholders_equity,2025-12-31,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/,VALUE,342.4,billions,READ,table 185: Total common stockholders’ equity,machine-read
+JPM,2025,cash,2025-12-31,0001628280-26-008131,https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/,,,,,,NOT_FOUND: no row with a matching label
+JPM,2024,revenue,2024-12-31,0000019617-25-000270,https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/,VALUE,177556,millions,READ,table 70: Total net revenue,machine-read
+JPM,2024,cost_of_revenue,2024-12-31,0000019617-25-000270,https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/,,,,,,NOT_FOUND: no row with a matching label
+JPM,2024,gross_profit,2024-12-31,0000019617-25-000270,https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/,,,,,,NOT_FOUND: no row with a matching label
+JPM,2024,operating_income,2024-12-31,0000019617-25-000270,https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/,,,,,,NOT_FOUND: no row with a matching label
+JPM,2024,net_income,2024-12-31,0000019617-25-000270,https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/,VALUE,58471,millions,READ,table 70: Net income,machine-read
+JPM,2024,total_assets,2024-12-31,0000019617-25-000270,https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/,VALUE,4002814,millions,READ,table 70: Total assets,machine-read
+JPM,2024,total_liabilities,2024-12-31,0000019617-25-000270,https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/,VALUE,27777,millions,READ,table 341: Total liabilities,machine-read
+JPM,2024,total_equity,2024-12-31,0000019617-25-000270,https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/,VALUE,344758,millions,READ,table 70: Total stockholders’ equity,machine-read
+JPM,2024,stockholders_equity,2024-12-31,0000019617-25-000270,https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/,VALUE,324.7,billions,READ,table 193: Total common stockholders’ equity,machine-read
+JPM,2024,cash,2024-12-31,0000019617-25-000270,https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/,,,,,,NOT_FOUND: no row with a matching label
+JPM,2023,revenue,2023-12-31,0000019617-24-000225,https://www.sec.gov/Archives/edgar/data/19617/000001961724000225/,VALUE,158104,millions,READ,table 65: Total net revenue,machine-read
+JPM,2023,cost_of_revenue,2023-12-31,0000019617-24-000225,https://www.sec.gov/Archives/edgar/data/19617/000001961724000225/,,,,,,NOT_FOUND: no row with a matching label
+JPM,2023,gross_profit,2023-12-31,0000019617-24-000225,https://www.sec.gov/Archives/edgar/data/19617/000001961724000225/,,,,,,NOT_FOUND: no row with a matching label
+JPM,2023,operating_income,2023-12-31,0000019617-24-000225,https://www.sec.gov/Archives/edgar/data/19617/000001961724000225/,,,,,,NOT_FOUND: no row with a matching label
+JPM,2023,net_income,2023-12-31,0000019617-24-000225,https://www.sec.gov/Archives/edgar/data/19617/000001961724000225/,VALUE,49552,millions,READ,table 65: Net income,machine-read
+JPM,2023,total_assets,2023-12-31,0000019617-24-000225,https://www.sec.gov/Archives/edgar/data/19617/000001961724000225/,VALUE,3875393,millions,READ,table 65: Total assets,machine-read
+JPM,2023,total_liabilities,2023-12-31,0000019617-24-000225,https://www.sec.gov/Archives/edgar/data/19617/000001961724000225/,VALUE,23283,millions,READ,table 341: Total liabilities,machine-read
+JPM,2023,total_equity,2023-12-31,0000019617-24-000225,https://www.sec.gov/Archives/edgar/data/19617/000001961724000225/,VALUE,327878,millions,READ,table 65: Total stockholders’ equity,machine-read
+JPM,2023,stockholders_equity,2023-12-31,0000019617-24-000225,https://www.sec.gov/Archives/edgar/data/19617/000001961724000225/,VALUE,300.5,billions,READ,table 194: Total common stockholders’ equity,machine-read
+JPM,2023,cash,2023-12-31,0000019617-24-000225,https://www.sec.gov/Archives/edgar/data/19617/000001961724000225/,,,,,,NOT_FOUND: no row with a matching label
+KO,2025,revenue,2025-12-31,0001628280-26-010047,https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/,VALUE,47941,millions,READ,table 23: Net Operating Revenues,machine-read
+KO,2025,cost_of_revenue,2025-12-31,0001628280-26-010047,https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/,VALUE,18397,millions,READ,table 23: Cost of goods sold,machine-read
+KO,2025,gross_profit,2025-12-31,0001628280-26-010047,https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/,VALUE,29544,millions,READ,table 23: Gross Profit,machine-read
+KO,2025,operating_income,2025-12-31,0001628280-26-010047,https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/,VALUE,13762,millions,READ,table 23: Operating Income,machine-read
+KO,2025,net_income,2025-12-31,0001628280-26-010047,https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/,VALUE,13107,millions,READ,table 23: Net Income Attributable to Shareowners of The Coca-Cola Company,machine-read
+KO,2025,total_assets,2025-12-31,0001628280-26-010047,https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/,VALUE,104816,millions,READ,table 25: Total Assets,machine-read
+KO,2025,total_liabilities,2025-12-31,0001628280-26-010047,https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/,VALUE,959,millions,READ,table 39: Total liabilities,machine-read
+KO,2025,total_equity,2025-12-31,0001628280-26-010047,https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/,VALUE,34275,millions,READ,table 25: Total Equity,machine-read
+KO,2025,stockholders_equity,2025-12-31,0001628280-26-010047,https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/,VALUE,32169,millions,READ,table 25: Equity Attributable to Shareowners of The Coca-Cola Company,machine-read
+KO,2025,cash,2025-12-31,0001628280-26-010047,https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/,VALUE,10270,millions,READ,table 25: Cash and cash equivalents,machine-read
+KO,2024,revenue,2024-12-31,0000021344-25-000011,https://www.sec.gov/Archives/edgar/data/21344/000002134425000011/,VALUE,47061,millions,READ,table 26: Net Operating Revenues,machine-read
+KO,2024,cost_of_revenue,2024-12-31,0000021344-25-000011,https://www.sec.gov/Archives/edgar/data/21344/000002134425000011/,VALUE,18324,millions,READ,table 26: Cost of goods sold,machine-read
+KO,2024,gross_profit,2024-12-31,0000021344-25-000011,https://www.sec.gov/Archives/edgar/data/21344/000002134425000011/,VALUE,28737,millions,READ,table 26: Gross Profit,machine-read
+KO,2024,operating_income,2024-12-31,0000021344-25-000011,https://www.sec.gov/Archives/edgar/data/21344/000002134425000011/,VALUE,9992,millions,READ,table 26: Operating Income,machine-read
+KO,2024,net_income,2024-12-31,0000021344-25-000011,https://www.sec.gov/Archives/edgar/data/21344/000002134425000011/,VALUE,10631,millions,READ,table 26: Net Income Attributable to Shareowners of The Coca-Cola Company,machine-read
+KO,2024,total_assets,2024-12-31,0000021344-25-000011,https://www.sec.gov/Archives/edgar/data/21344/000002134425000011/,VALUE,100549,millions,READ,table 28: Total Assets,machine-read
+KO,2024,total_liabilities,2024-12-31,0000021344-25-000011,https://www.sec.gov/Archives/edgar/data/21344/000002134425000011/,VALUE,975,millions,READ,table 42: Total liabilities,machine-read
+KO,2024,total_equity,2024-12-31,0000021344-25-000011,https://www.sec.gov/Archives/edgar/data/21344/000002134425000011/,VALUE,26372,millions,READ,table 28: Total Equity,machine-read
+KO,2024,stockholders_equity,2024-12-31,0000021344-25-000011,https://www.sec.gov/Archives/edgar/data/21344/000002134425000011/,VALUE,24856,millions,READ,table 28: Equity Attributable to Shareowners of The Coca-Cola Company,machine-read
+KO,2024,cash,2024-12-31,0000021344-25-000011,https://www.sec.gov/Archives/edgar/data/21344/000002134425000011/,VALUE,10828,millions,READ,table 28: Cash and cash equivalents,machine-read
+KO,2023,revenue,2023-12-31,0000021344-24-000009,https://www.sec.gov/Archives/edgar/data/21344/000002134424000009/,VALUE,45754,millions,READ,table 26: Net Operating Revenues,machine-read
+KO,2023,cost_of_revenue,2023-12-31,0000021344-24-000009,https://www.sec.gov/Archives/edgar/data/21344/000002134424000009/,VALUE,18520,millions,READ,table 26: Cost of goods sold,machine-read
+KO,2023,gross_profit,2023-12-31,0000021344-24-000009,https://www.sec.gov/Archives/edgar/data/21344/000002134424000009/,VALUE,27234,millions,READ,table 26: Gross Profit,machine-read
+KO,2023,operating_income,2023-12-31,0000021344-24-000009,https://www.sec.gov/Archives/edgar/data/21344/000002134424000009/,VALUE,11311,millions,READ,table 26: Operating Income,machine-read
+KO,2023,net_income,2023-12-31,0000021344-24-000009,https://www.sec.gov/Archives/edgar/data/21344/000002134424000009/,VALUE,10714,millions,READ,table 26: Net Income Attributable to Shareowners of The Coca-Cola Company,machine-read
+KO,2023,total_assets,2023-12-31,0000021344-24-000009,https://www.sec.gov/Archives/edgar/data/21344/000002134424000009/,VALUE,97703,millions,READ,table 28: Total Assets,machine-read
+KO,2023,total_liabilities,2023-12-31,0000021344-24-000009,https://www.sec.gov/Archives/edgar/data/21344/000002134424000009/,VALUE,1272,millions,READ,table 42: Total liabilities,machine-read
+KO,2023,total_equity,2023-12-31,0000021344-24-000009,https://www.sec.gov/Archives/edgar/data/21344/000002134424000009/,VALUE,27480,millions,READ,table 28: Total Equity,machine-read
+KO,2023,stockholders_equity,2023-12-31,0000021344-24-000009,https://www.sec.gov/Archives/edgar/data/21344/000002134424000009/,VALUE,25941,millions,READ,table 28: Equity Attributable to Shareowners of The Coca-Cola Company,machine-read
+KO,2023,cash,2023-12-31,0000021344-24-000009,https://www.sec.gov/Archives/edgar/data/21344/000002134424000009/,VALUE,9366,millions,READ,table 28: Cash and cash equivalents,machine-read
+MSFT,2026,revenue,2026-06-30,0001193125-26-323660,https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/,VALUE,331839,millions,READ,table 24: Total revenue,machine-read
+MSFT,2026,cost_of_revenue,2026-06-30,0001193125-26-323660,https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/,VALUE,106374,millions,READ,table 24: Total cost of revenue,machine-read
+MSFT,2026,gross_profit,2026-06-30,0001193125-26-323660,https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/,VALUE,225465,millions,READ,table 13: Gross margin,machine-read
+MSFT,2026,operating_income,2026-06-30,0001193125-26-323660,https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/,VALUE,155237,millions,READ,table 13: Operating income,machine-read
+MSFT,2026,net_income,2026-06-30,0001193125-26-323660,https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/,VALUE,133749,millions,READ,table 13: Net income,machine-read
+MSFT,2026,total_assets,2026-06-30,0001193125-26-323660,https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/,VALUE,758376,millions,READ,table 26: Total assets,machine-read
+MSFT,2026,total_liabilities,2026-06-30,0001193125-26-323660,https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/,VALUE,315989,millions,READ,table 26: Total liabilities,machine-read
+MSFT,2026,total_equity,2026-06-30,0001193125-26-323660,https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/,VALUE,442387,millions,READ,table 26: Total stockholders’ equity,machine-read
+MSFT,2026,stockholders_equity,2026-06-30,0001193125-26-323660,https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/,VALUE,442387,millions,READ,table 26: Total stockholders’ equity,machine-read
+MSFT,2026,cash,2026-06-30,0001193125-26-323660,https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/,VALUE,20935,millions,READ,table 26: Cash and cash equivalents,machine-read
+MSFT,2025,revenue,2025-06-30,0000950170-25-100235,https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/,VALUE,281724,millions,READ,table 23: Total revenue,machine-read
+MSFT,2025,cost_of_revenue,2025-06-30,0000950170-25-100235,https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/,VALUE,87831,millions,READ,table 23: Total cost of revenue,machine-read
+MSFT,2025,gross_profit,2025-06-30,0000950170-25-100235,https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/,VALUE,193893,millions,READ,table 13: Gross margin,machine-read
+MSFT,2025,operating_income,2025-06-30,0000950170-25-100235,https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/,VALUE,128528,millions,READ,table 13: Operating income,machine-read
+MSFT,2025,net_income,2025-06-30,0000950170-25-100235,https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/,VALUE,101832,millions,READ,table 13: Net income,machine-read
+MSFT,2025,total_assets,2025-06-30,0000950170-25-100235,https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/,VALUE,619003,millions,READ,table 25: Total assets,machine-read
+MSFT,2025,total_liabilities,2025-06-30,0000950170-25-100235,https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/,VALUE,275524,millions,READ,table 25: Total liabilities,machine-read
+MSFT,2025,total_equity,2025-06-30,0000950170-25-100235,https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/,VALUE,343479,millions,READ,table 25: Total stockholders’ equity,machine-read
+MSFT,2025,stockholders_equity,2025-06-30,0000950170-25-100235,https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/,VALUE,343479,millions,READ,table 25: Total stockholders’ equity,machine-read
+MSFT,2025,cash,2025-06-30,0000950170-25-100235,https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/,VALUE,30242,millions,READ,table 25: Cash and cash equivalents,machine-read
+MSFT,2024,revenue,2024-06-30,0000950170-24-087843,https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/,VALUE,245122,millions,READ,table 24: Total revenue,machine-read
+MSFT,2024,cost_of_revenue,2024-06-30,0000950170-24-087843,https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/,VALUE,74114,millions,READ,table 24: Total cost of revenue,machine-read
+MSFT,2024,gross_profit,2024-06-30,0000950170-24-087843,https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/,VALUE,171008,millions,READ,table 13: Gross margin,machine-read
+MSFT,2024,operating_income,2024-06-30,0000950170-24-087843,https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/,VALUE,109433,millions,READ,table 13: Operating income,machine-read
+MSFT,2024,net_income,2024-06-30,0000950170-24-087843,https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/,VALUE,88136,millions,READ,table 13: Net income,machine-read
+MSFT,2024,total_assets,2024-06-30,0000950170-24-087843,https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/,VALUE,512163,millions,READ,table 26: Total assets,machine-read
+MSFT,2024,total_liabilities,2024-06-30,0000950170-24-087843,https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/,VALUE,243686,millions,READ,table 26: Total liabilities,machine-read
+MSFT,2024,total_equity,2024-06-30,0000950170-24-087843,https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/,VALUE,268477,millions,READ,table 26: Total stockholders’ equity,machine-read
+MSFT,2024,stockholders_equity,2024-06-30,0000950170-24-087843,https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/,VALUE,268477,millions,READ,table 26: Total stockholders’ equity,machine-read
+MSFT,2024,cash,2024-06-30,0000950170-24-087843,https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/,VALUE,18315,millions,READ,table 26: Cash and cash equivalents,machine-read
+NVDA,2026,revenue,2026-01-25,0001045810-26-000021,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/,VALUE,215938,millions,READ,table 54: Total revenue,machine-read
+NVDA,2026,cost_of_revenue,2026-01-25,0001045810-26-000021,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/,VALUE,62475,millions,READ,table 20: Cost of revenue,machine-read
+NVDA,2026,gross_profit,2026-01-25,0001045810-26-000021,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/,VALUE,153463,millions,READ,table 20: Gross profit,machine-read
+NVDA,2026,operating_income,2026-01-25,0001045810-26-000021,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/,VALUE,130387,millions,READ,table 9: Operating income,machine-read
+NVDA,2026,net_income,2026-01-25,0001045810-26-000021,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/,VALUE,120067,millions,READ,table 9: Net income,machine-read
+NVDA,2026,total_assets,2026-01-25,0001045810-26-000021,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/,VALUE,206803,millions,READ,table 22: Total assets,machine-read
+NVDA,2026,total_liabilities,2026-01-25,0001045810-26-000021,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/,VALUE,49510,millions,READ,table 22: Total liabilities,machine-read
+NVDA,2026,total_equity,2026-01-25,0001045810-26-000021,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/,VALUE,157293,millions,READ,table 22: Total shareholders' equity,machine-read
+NVDA,2026,stockholders_equity,2026-01-25,0001045810-26-000021,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/,VALUE,157293,millions,READ,table 22: Total shareholders' equity,machine-read
+NVDA,2026,cash,2026-01-25,0001045810-26-000021,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/,VALUE,10605,millions,READ,table 15: Cash and cash equivalents,machine-read
+NVDA,2025,revenue,2025-01-26,0001045810-25-000023,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/,VALUE,130497,millions,READ,table 57: Total revenue,machine-read
+NVDA,2025,cost_of_revenue,2025-01-26,0001045810-25-000023,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/,VALUE,32639,millions,READ,table 21: Cost of revenue,machine-read
+NVDA,2025,gross_profit,2025-01-26,0001045810-25-000023,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/,VALUE,97858,millions,READ,table 21: Gross profit,machine-read
+NVDA,2025,operating_income,2025-01-26,0001045810-25-000023,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/,VALUE,81453,millions,READ,table 9: Operating income,machine-read
+NVDA,2025,net_income,2025-01-26,0001045810-25-000023,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/,VALUE,72880,millions,READ,table 9: Net income,machine-read
+NVDA,2025,total_assets,2025-01-26,0001045810-25-000023,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/,VALUE,111601,millions,READ,table 23: Total assets,machine-read
+NVDA,2025,total_liabilities,2025-01-26,0001045810-25-000023,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/,VALUE,32274,millions,READ,table 23: Total liabilities,machine-read
+NVDA,2025,total_equity,2025-01-26,0001045810-25-000023,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/,VALUE,79327,millions,READ,table 23: Total shareholders' equity,machine-read
+NVDA,2025,stockholders_equity,2025-01-26,0001045810-25-000023,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/,VALUE,79327,millions,READ,table 23: Total shareholders' equity,machine-read
+NVDA,2025,cash,2025-01-26,0001045810-25-000023,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/,VALUE,8589,millions,READ,table 16: Cash and cash equivalents,machine-read
+NVDA,2024,revenue,2024-01-28,0001045810-24-000029,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/,VALUE,60922,millions,READ,table 58: Total revenue,machine-read
+NVDA,2024,cost_of_revenue,2024-01-28,0001045810-24-000029,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/,VALUE,16621,millions,READ,table 19: Cost of revenue,machine-read
+NVDA,2024,gross_profit,2024-01-28,0001045810-24-000029,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/,VALUE,44301,millions,READ,table 19: Gross profit,machine-read
+NVDA,2024,operating_income,2024-01-28,0001045810-24-000029,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/,VALUE,32972,millions,READ,table 9: Operating income,machine-read
+NVDA,2024,net_income,2024-01-28,0001045810-24-000029,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/,VALUE,29760,millions,READ,table 9: Net income,machine-read
+NVDA,2024,total_assets,2024-01-28,0001045810-24-000029,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/,VALUE,65728,millions,READ,table 21: Total assets,machine-read
+NVDA,2024,total_liabilities,2024-01-28,0001045810-24-000029,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/,VALUE,22750,millions,READ,table 21: Total liabilities,machine-read
+NVDA,2024,total_equity,2024-01-28,0001045810-24-000029,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/,VALUE,42978,millions,READ,table 21: Total shareholders' equity,machine-read
+NVDA,2024,stockholders_equity,2024-01-28,0001045810-24-000029,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/,VALUE,42978,millions,READ,table 21: Total shareholders' equity,machine-read
+NVDA,2024,cash,2024-01-28,0001045810-24-000029,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/,VALUE,7280,millions,READ,table 15: Cash and cash equivalents,machine-read
+WMT,2026,revenue,2026-01-31,0000104169-26-000055,https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/,VALUE,713163,millions,READ,table 28: Total revenues,machine-read
+WMT,2026,cost_of_revenue,2026-01-31,0000104169-26-000055,https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/,VALUE,535395,millions,READ,table 46: Cost of sales,machine-read
+WMT,2026,gross_profit,2026-01-31,0000104169-26-000055,https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/,VALUE,171018,millions,READ,table 28: Gross profit(2),machine-read
+WMT,2026,operating_income,2026-01-31,0000104169-26-000055,https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/,VALUE,29825,millions,READ,table 23: Operating income,machine-read
+WMT,2026,net_income,2026-01-31,0000104169-26-000055,https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/,VALUE,21893,millions,READ,table 46: Consolidated net income attributable to Walmart,machine-read
+WMT,2026,total_assets,2026-01-31,0000104169-26-000055,https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/,VALUE,284668,millions,READ,table 48: Total assets,machine-read
+WMT,2026,total_liabilities,2026-01-31,0000104169-26-000055,https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/,,,,,,NOT_FOUND: no row with a matching label
+WMT,2026,total_equity,2026-01-31,0000104169-26-000055,https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/,VALUE,105887,millions,READ,table 48: Total shareholders' equity,machine-read
+WMT,2026,stockholders_equity,2026-01-31,0000104169-26-000055,https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/,VALUE,99617,millions,READ,table 48: Total Walmart shareholders' equity,machine-read
+WMT,2026,cash,2026-01-31,0000104169-26-000055,https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/,VALUE,10727,millions,READ,table 48: Cash and cash equivalents,machine-read
+WMT,2025,revenue,2025-01-31,0000104169-25-000021,https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/,VALUE,680985,millions,READ,table 31: Total revenues,machine-read
+WMT,2025,cost_of_revenue,2025-01-31,0000104169-25-000021,https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/,VALUE,511753,millions,READ,table 49: Cost of sales,machine-read
+WMT,2025,gross_profit,2025-01-31,0000104169-25-000021,https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/,VALUE,162785,millions,READ,table 31: Gross profit(2),machine-read
+WMT,2025,operating_income,2025-01-31,0000104169-25-000021,https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/,VALUE,29348,millions,READ,table 26: Operating income,machine-read
+WMT,2025,net_income,2025-01-31,0000104169-25-000021,https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/,VALUE,19436,millions,READ,table 49: Consolidated net income attributable to Walmart,machine-read
+WMT,2025,total_assets,2025-01-31,0000104169-25-000021,https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/,VALUE,260823,millions,READ,table 51: Total assets,machine-read
+WMT,2025,total_liabilities,2025-01-31,0000104169-25-000021,https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/,,,,,,NOT_FOUND: no row with a matching label
+WMT,2025,total_equity,2025-01-31,0000104169-25-000021,https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/,VALUE,97421,millions,READ,table 51: Total shareholders' equity,machine-read
+WMT,2025,stockholders_equity,2025-01-31,0000104169-25-000021,https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/,VALUE,91013,millions,READ,table 51: Total Walmart shareholders' equity,machine-read
+WMT,2025,cash,2025-01-31,0000104169-25-000021,https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/,VALUE,9037,millions,READ,table 51: Cash and cash equivalents,machine-read
+WMT,2024,revenue,2024-01-31,0000104169-24-000056,https://www.sec.gov/Archives/edgar/data/104169/000010416924000056/,VALUE,648125,millions,READ,table 31: Total revenues,machine-read
+WMT,2024,cost_of_revenue,2024-01-31,0000104169-24-000056,https://www.sec.gov/Archives/edgar/data/104169/000010416924000056/,VALUE,490142,millions,READ,table 49: Cost of sales,machine-read
+WMT,2024,gross_profit,2024-01-31,0000104169-24-000056,https://www.sec.gov/Archives/edgar/data/104169/000010416924000056/,,,,,,NOT_FOUND: no row with a matching label
+WMT,2024,operating_income,2024-01-31,0000104169-24-000056,https://www.sec.gov/Archives/edgar/data/104169/000010416924000056/,VALUE,27012,millions,READ,table 26: Operating income,machine-read
+WMT,2024,net_income,2024-01-31,0000104169-24-000056,https://www.sec.gov/Archives/edgar/data/104169/000010416924000056/,VALUE,15511,millions,READ,table 49: Consolidated net income attributable to Walmart,machine-read
+WMT,2024,total_assets,2024-01-31,0000104169-24-000056,https://www.sec.gov/Archives/edgar/data/104169/000010416924000056/,VALUE,252399,millions,READ,table 51: Total assets,machine-read
+WMT,2024,total_liabilities,2024-01-31,0000104169-24-000056,https://www.sec.gov/Archives/edgar/data/104169/000010416924000056/,,,,,,NOT_FOUND: no row with a matching label
+WMT,2024,total_equity,2024-01-31,0000104169-24-000056,https://www.sec.gov/Archives/edgar/data/104169/000010416924000056/,VALUE,90349,millions,READ,table 51: Total equity,machine-read
+WMT,2024,stockholders_equity,2024-01-31,0000104169-24-000056,https://www.sec.gov/Archives/edgar/data/104169/000010416924000056/,VALUE,83861,millions,READ,table 51: Total Walmart shareholders' equity,machine-read
+WMT,2024,cash,2024-01-31,0000104169-24-000056,https://www.sec.gov/Archives/edgar/data/104169/000010416924000056/,VALUE,9867,millions,READ,table 51: Cash and cash equivalents,machine-read
+XOM,2025,revenue,2025-12-31,0000034088-26-000045,https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/,VALUE,332238,millions,READ,table 173: Total revenues and other income,machine-read
+XOM,2025,cost_of_revenue,2025-12-31,0000034088-26-000045,https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/,,,,,,NOT_FOUND: no row with a matching label
+XOM,2025,gross_profit,2025-12-31,0000034088-26-000045,https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/,,,,,,NOT_FOUND: no row with a matching label
+XOM,2025,operating_income,2025-12-31,0000034088-26-000045,https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/,,,,,,NOT_FOUND: no row with a matching label
+XOM,2025,net_income,2025-12-31,0000034088-26-000045,https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/,VALUE,28844,millions,READ,table 84: Net income (loss) attributable to ExxonMobil,machine-read
+XOM,2025,total_assets,2025-12-31,0000034088-26-000045,https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/,VALUE,448980,millions,READ,table 84: Total assets,machine-read
+XOM,2025,total_liabilities,2025-12-31,0000034088-26-000045,https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/,VALUE,182354,millions,READ,table 177: Total Liabilities,machine-read
+XOM,2025,total_equity,2025-12-31,0000034088-26-000045,https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/,VALUE,266626,millions,READ,table 177: Total Equity,machine-read
+XOM,2025,stockholders_equity,2025-12-31,0000034088-26-000045,https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/,VALUE,259386,millions,READ,table 87: ExxonMobil share of equity,machine-read
+XOM,2025,cash,2025-12-31,0000034088-26-000045,https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/,VALUE,10681,millions,READ,table 177: Cash and cash equivalents,machine-read
+XOM,2024,revenue,2024-12-31,0000034088-25-000010,https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/,VALUE,349585,millions,READ,table 110: Total revenues and other income,machine-read
+XOM,2024,cost_of_revenue,2024-12-31,0000034088-25-000010,https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/,,,,,,NOT_FOUND: no row with a matching label
+XOM,2024,gross_profit,2024-12-31,0000034088-25-000010,https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/,,,,,,NOT_FOUND: no row with a matching label
+XOM,2024,operating_income,2024-12-31,0000034088-25-000010,https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/,,,,,,NOT_FOUND: no row with a matching label
+XOM,2024,net_income,2024-12-31,0000034088-25-000010,https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/,VALUE,33680,millions,READ,table 60: Net income (loss) attributable to ExxonMobil,machine-read
+XOM,2024,total_assets,2024-12-31,0000034088-25-000010,https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/,VALUE,453475,millions,READ,table 60: Total assets,machine-read
+XOM,2024,total_liabilities,2024-12-31,0000034088-25-000010,https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/,VALUE,182869,millions,READ,table 112: Total Liabilities,machine-read
+XOM,2024,total_equity,2024-12-31,0000034088-25-000010,https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/,VALUE,270606,millions,READ,table 112: Total Equity,machine-read
+XOM,2024,stockholders_equity,2024-12-31,0000034088-25-000010,https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/,VALUE,263705,millions,READ,table 62: ExxonMobil share of equity,machine-read
+XOM,2024,cash,2024-12-31,0000034088-25-000010,https://www.sec.gov/Archives/edgar/data/34088/000003408825000010/,VALUE,23029,millions,READ,table 112: Cash and cash equivalents,machine-read
+XOM,2023,revenue,2023-12-31,0000034088-24-000018,https://www.sec.gov/Archives/edgar/data/34088/000003408824000018/,VALUE,344582,millions,READ,table 108: Total revenues and other income,machine-read
+XOM,2023,cost_of_revenue,2023-12-31,0000034088-24-000018,https://www.sec.gov/Archives/edgar/data/34088/000003408824000018/,,,,,,NOT_FOUND: no row with a matching label
+XOM,2023,gross_profit,2023-12-31,0000034088-24-000018,https://www.sec.gov/Archives/edgar/data/34088/000003408824000018/,,,,,,NOT_FOUND: no row with a matching label
+XOM,2023,operating_income,2023-12-31,0000034088-24-000018,https://www.sec.gov/Archives/edgar/data/34088/000003408824000018/,,,,,,NOT_FOUND: no row with a matching label
+XOM,2023,net_income,2023-12-31,0000034088-24-000018,https://www.sec.gov/Archives/edgar/data/34088/000003408824000018/,VALUE,36010,millions,READ,table 60: Net income (loss) attributable to ExxonMobil,machine-read
+XOM,2023,total_assets,2023-12-31,0000034088-24-000018,https://www.sec.gov/Archives/edgar/data/34088/000003408824000018/,VALUE,376317,millions,READ,table 60: Total assets,machine-read
+XOM,2023,total_liabilities,2023-12-31,0000034088-24-000018,https://www.sec.gov/Archives/edgar/data/34088/000003408824000018/,VALUE,163779,millions,READ,table 110: Total Liabilities,machine-read
+XOM,2023,total_equity,2023-12-31,0000034088-24-000018,https://www.sec.gov/Archives/edgar/data/34088/000003408824000018/,VALUE,212538,millions,READ,table 110: Total Equity,machine-read
+XOM,2023,stockholders_equity,2023-12-31,0000034088-24-000018,https://www.sec.gov/Archives/edgar/data/34088/000003408824000018/,VALUE,204802,millions,READ,table 62: ExxonMobil share of equity,machine-read
+XOM,2023,cash,2023-12-31,0000034088-24-000018,https://www.sec.gov/Archives/edgar/data/34088/000003408824000018/,VALUE,31539,millions,READ,table 110: Cash and cash equivalents,machine-read

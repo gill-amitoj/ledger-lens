@@ -1,12 +1,16 @@
-"""Compare the pipeline's values with the hand-labeled ground truth.
+"""Compare the pipeline's values with checked values from one of two sources.
 
-The ground truth lives in data/ground_truth.csv and is filled in BY HAND from
-the 10-K documents. This code only creates the empty template and reads it.
+  --source human    data/ground_truth.csv, filled BY HAND from the 10-Ks (ground truth).
+                    This code only creates its template and reads it.
+  --source machine  data/document_check.csv, read from the printed 10-K statements by
+                    src/document_check.py. A machine-read cross-check, NOT ground truth.
+
+The two are evaluated and stored separately, never mixed.
 
 Usage:
-    python -m src.evaluate --make-template    # create the empty CSV (never overwrites)
-    python -m src.evaluate                    # evaluate labeled rows, save + print report
-                                              # (+ precision-vs-coverage curve PNG)
+    python -m src.evaluate --make-template        # create the 5-row Apple spot-check file
+    python -m src.evaluate                        # evaluate the human labels
+    python -m src.evaluate --source machine       # evaluate the machine-read cross-check
 """
 
 import argparse
@@ -26,7 +30,15 @@ logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parent.parent
 GROUND_TRUTH_PATH = ROOT / "data" / "ground_truth.csv"
-CURVE_PATH = ROOT / "docs" / "figures" / "precision_coverage.png"
+DOCUMENT_CHECK_PATH = ROOT / "data" / "document_check.csv"
+CSV_BY_SOURCE = {"human": GROUND_TRUTH_PATH, "machine": DOCUMENT_CHECK_PATH}
+SOURCE_TITLE = {"human": "HUMAN-LABELED ground truth",
+                "machine": "MACHINE-READ cross-check (printed 10-K statements; not ground truth)"}
+
+# The human spot-check (docs/decisions.md): 5 values from Apple's FY2025 10-K,
+# one document, income statement + balance sheet.
+SPOT_CHECK = [("AAPL", 2025, "revenue"), ("AAPL", 2025, "net_income"), ("AAPL", 2025, "total_assets"),
+              ("AAPL", 2025, "total_liabilities"), ("AAPL", 2025, "cash")]
 FEW_LABELS = 30  # below this many labeled values, the curve is flagged as unreliable
 METRICS_PATH = ROOT / "config" / "metrics.yaml"
 
@@ -41,8 +53,9 @@ SCALES = {"units": Decimal(1), "thousands": Decimal(1_000),
 
 # ---------- template ----------
 
-def make_template(path=GROUND_TRUTH_PATH):
-    """Write the empty ground-truth CSV: keys only, label columns blank.
+def make_template(path=GROUND_TRUTH_PATH, keys=SPOT_CHECK):
+    """Write the empty ground-truth CSV for the given (ticker, fiscal_year, metric) keys:
+    keys only, label columns blank.
 
     Blind by design: it does NOT include the pipeline's values or statuses.
     Refuses to overwrite an existing file so hand-entered labels can't be lost.
@@ -64,6 +77,7 @@ def make_template(path=GROUND_TRUTH_PATH):
         ).fetchall()
     if not rows:
         raise RuntimeError("financial_values is empty; run the pipeline first.")
+    rows = [r for r in rows if (r["ticker"], r["fiscal_year"], r["metric"]) in set(keys)]
 
     rows.sort(key=lambda r: (r["ticker"], -r["fiscal_year"], metric_order.index(r["metric"])))
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -224,7 +238,11 @@ def precision_coverage(rows):
     return points
 
 
-def plot_curve(points, n_labeled, path=CURVE_PATH):
+def curve_path(source):
+    return ROOT / "docs" / "figures" / f"precision_coverage_{source}.png"
+
+
+def plot_curve(points, n_labeled, path, source):
     """Save the precision-vs-coverage curve as a PNG (single series, labeled thresholds)."""
     import matplotlib
     matplotlib.use("Agg")
@@ -250,7 +268,8 @@ def plot_curve(points, n_labeled, path=CURVE_PATH):
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
     ax.set_xlabel("Coverage (share of labeled values answered)", color=muted)
     ax.set_ylabel("Precision (share of answers correct)", color=muted)
-    title = f"Precision vs coverage by confidence threshold (n = {n_labeled} labeled values)"
+    title = (f"Precision vs coverage by confidence threshold ({source}, n = {n_labeled} values)"
+             + ("\nMachine-read cross-check, not ground truth" if source == "machine" else ""))
     if n_labeled < FEW_LABELS:
         title += "\nFEW LABELS: not reliable yet"
     ax.set_title(title, color=ink, fontsize=11, loc="left")
@@ -270,8 +289,8 @@ def plot_curve(points, n_labeled, path=CURVE_PATH):
 
 # ---------- running + report ----------
 
-def evaluate(path=GROUND_TRUTH_PATH):
-    labeled, unlabeled = load_ground_truth(path)
+def evaluate(source="human", path=None):
+    labeled, unlabeled = load_ground_truth(path or CSV_BY_SOURCE[source])
     with db.get_connection() as conn:
         cur = conn.cursor(row_factory=dict_row)
         values = {(r["ticker"], r["fiscal_year"], r["metric"]): r for r in cur.execute(
@@ -293,23 +312,25 @@ def evaluate(path=GROUND_TRUTH_PATH):
                                gt["ticker"], gt["fiscal_year"], gt["metric"])
                 continue
             outcome = evaluate_row(gt, fv, candidates.get((fv["company_id"], fv["fiscal_year"], fv["metric"]), []))
-            rows.append({**gt, **outcome, "financial_value_id": fv["id"],
+            rows.append({**gt, **outcome, "financial_value_id": fv["id"], "source": source,
                          "pipeline_status": fv["status"], "pipeline_value": fv["value"],
                          "is_derived": fv["is_derived"], "confidence": fv["confidence"]})
 
-        conn.execute("DELETE FROM ground_truth_results")
+        conn.execute("DELETE FROM ground_truth_results WHERE source = %s", (source,))
         cur.executemany(
             """
-            INSERT INTO ground_truth_results (financial_value_id, gt_status, label_method,
+            INSERT INTO ground_truth_results (financial_value_id, source, gt_status, label_method,
                 expected_value, difference, relative_error, is_correct, error_type)
-            VALUES (%(financial_value_id)s, %(gt_status)s, %(label_method)s, %(expected_value)s,
-                    %(difference)s, %(relative_error)s, %(is_correct)s, %(error_type)s)
+            VALUES (%(financial_value_id)s, %(source)s, %(gt_status)s, %(label_method)s,
+                    %(expected_value)s, %(difference)s, %(relative_error)s, %(is_correct)s,
+                    %(error_type)s)
             """, rows)
 
-    print_report(rows, unlabeled)
+    print_report(rows, unlabeled, source)
 
 
-def print_report(rows, unlabeled):
+def print_report(rows, unlabeled, source="human"):
+    print(f"=== {SOURCE_TITLE[source]} ===")
     print(f"Labeled rows: {len(rows)}   Unlabeled rows: {unlabeled}")
     if not rows:
         print("Nothing to evaluate yet. Fill in gt_status (and value) in data/ground_truth.csv.")
@@ -341,7 +362,7 @@ def print_report(rows, unlabeled):
                   f"coverage {p['coverage']:.1%}, precision {p['correct']}/{p['answered']} = {p['precision']:.1%}")
         if n_labeled < FEW_LABELS:
             print(f"  (fewer than {FEW_LABELS} labeled values: treat these numbers as not reliable yet)")
-        plot_curve(points, n_labeled)
+        plot_curve(points, n_labeled, curve_path(source), source)
 
     errors = df[df["error_type"].notna()]
     if len(errors):
@@ -355,16 +376,18 @@ def print_report(rows, unlabeled):
 
 def main():
     parser = argparse.ArgumentParser(description="Evaluate pipeline values against hand-labeled ground truth.")
-    parser.add_argument("--make-template", action="store_true", help="Create the empty ground-truth CSV")
-    parser.add_argument("--csv", default=GROUND_TRUTH_PATH, help="Path to the ground-truth CSV")
+    parser.add_argument("--make-template", action="store_true",
+                        help="Create the empty human spot-check CSV (data/ground_truth.csv)")
+    parser.add_argument("--source", choices=["human", "machine"], default="human")
+    parser.add_argument("--csv", help="Override the CSV path for the chosen source")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
         if args.make_template:
-            make_template(args.csv)
+            make_template(args.csv or GROUND_TRUTH_PATH)
         else:
-            evaluate(args.csv)
+            evaluate(args.source, args.csv)
     except (FileExistsError, FileNotFoundError, ValueError, RuntimeError) as error:
         logger.error("%s", error)
         raise SystemExit(1)

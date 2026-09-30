@@ -226,3 +226,23 @@ Format: date — decision. Alternatives. Reason.
 - **Decision:** `sec_client.stats` counts every real HTTP request (each retry counts) and every cache hit; the pipeline logs seconds, HTTP requests and cache hits per company and adds them to the `--all` summary. `--all` also prints a company x metric table: one letter per year, newest first (S selected, D derived, M missing, N not applicable, A ambiguous).
 - **Alternatives:** count only successful downloads; a long-format table with one row per company-metric-year.
 - **Reason:** the Stage 6 prompt asks for processing time, number of API requests, and a company x metric x status view. Counting retries shows true load on SEC. Measured: from cache ~0.05 s and 0 requests per company; AAPL with `--refresh` 1.44 s and 3 requests.
+
+## 2026-09-29 — Stage 7 catch-up: machine-read document check (src/document_check.py)
+- **Decision:** code reads each value from the printed 10-K: finds the row by label (ordered regex list per metric), takes the column whose HEADER YEAR matches the fiscal year (companies print years in either order: Apple newest first, Amazon oldest first), applies the printed scale (first unit word in the nearest bracket, e.g. "(In millions, except shares, which are in thousands)" = millions). If unsure it writes NOT_FOUND, never a guess. Output `data/document_check.csv`, same columns as the ground-truth file.
+- **Alternatives:** Claude reads each statement by hand (not reproducible); reading the iXBRL tags (not independent of the pipeline).
+- **Reason:** a different method from the pipeline (label + column vs tag + period), reproducible by anyone. Result: 264/300 read; pipeline agrees on 246/258 = 95.3%; all 18 disagreements triaged in `docs/document_check_triage.md` (16 reader errors, 2 pipeline coverage gaps: WMT gross profit printed only in MD&A).
+
+## 2026-09-29 — Reader NOT tuned after seeing its disagreements
+- **Decision:** the reader's known weakness (it takes the first matching label anywhere, including note tables about other entities) is documented and tested, not fixed after seeing results.
+- **Alternatives:** restrict the reader to the primary statements now.
+- **Reason:** changing the checker until it agrees with the pipeline would bias the result. The fixes made during development (scale bracket, header-year columns, year rows with labels, "(loss)" in labels) were parsing bugs that caused NOT_FOUND, found before any comparison with the pipeline was run.
+
+## 2026-09-29 — ground_truth_results has a source column: 'human' or 'machine'
+- **Decision:** one table, `source` column, UNIQUE (financial_value_id, source). `evaluate.py --source human|machine` evaluates, stores and plots each separately (`docs/figures/precision_coverage_<source>.png`), with the report title saying which one. The empty table was dropped and recreated with the new column.
+- **Alternatives:** a separate table for machine results.
+- **Reason:** one code path, never mixed, always labeled.
+
+## 2026-09-29 — Human spot-check = 5 Apple FY2025 values
+- **Decision:** `data/ground_truth.csv` now holds 5 blank rows: AAPL FY2025 revenue, net_income, total_assets, total_liabilities, cash (one 10-K, two statements). Replaced the 300-row template (verified empty before deleting).
+- **Alternatives:** 5 random Apple values across years.
+- **Reason:** ~10 minutes of human work; also covers the Stage 3 "done when" (Apple's numbers match the 10-K).

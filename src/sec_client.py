@@ -61,8 +61,8 @@ def _retry_wait_seconds(response, attempt):
     return BACKOFF_SECONDS[attempt]
 
 
-def _download_json(url):
-    """GET a JSON URL from SEC with retries. Returns parsed JSON, or None on failure."""
+def _download(url):
+    """GET a URL from SEC with retries. Returns the successful response, or None on failure."""
     headers = {"User-Agent": get_user_agent()}
 
     for attempt in range(MAX_RETRIES + 1):
@@ -75,7 +75,7 @@ def _download_json(url):
             problem = f"network error: {error}"
         else:
             if response.status_code == 200:
-                return response.json()
+                return response
             if response.status_code not in RETRY_STATUS_CODES:
                 logger.error("HTTP %s for %s (not retrying)", response.status_code, url)
                 return None
@@ -90,13 +90,22 @@ def _download_json(url):
         time.sleep(wait)
 
 
+def _save(cache_path, write):
+    """Write to a temp file first, then rename, so an interrupted run never
+    leaves a half-written file that later looks like a valid cache hit."""
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = cache_path.with_suffix(".tmp")
+    write(tmp_path)
+    os.replace(tmp_path, cache_path)
+    logger.info("Saved %s", cache_path)
+
+
 def fetch_json(url, cache_path, refresh=False):
     """Return JSON for url, reading from cache_path if it exists (unless refresh=True).
 
     Downloads are saved to cache_path. Returns None if the download fails.
     """
     cache_path = Path(cache_path)
-
     if cache_path.exists() and not refresh:
         stats["cache_hits"] += 1
         logger.info("Cache hit: %s", cache_path)
@@ -104,19 +113,28 @@ def fetch_json(url, cache_path, refresh=False):
             return json.load(f)
 
     logger.info("Downloading %s", url)
-    data = _download_json(url)
-    if data is None:
+    response = _download(url)
+    if response is None:
         return None
-
-    # Write to a temp file first, then rename, so an interrupted run never
-    # leaves a half-written file that later looks like a valid cache hit.
-    cache_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = cache_path.with_suffix(".tmp")
-    with open(tmp_path, "w") as f:
-        json.dump(data, f)
-    os.replace(tmp_path, cache_path)
-    logger.info("Saved %s", cache_path)
+    data = response.json()
+    _save(cache_path, lambda path: path.write_text(json.dumps(data)))
     return data
+
+
+def fetch_text(url, cache_path, refresh=False):
+    """Like fetch_json, for HTML/text documents (e.g. a 10-K). Returns str or None."""
+    cache_path = Path(cache_path)
+    if cache_path.exists() and not refresh:
+        stats["cache_hits"] += 1
+        logger.info("Cache hit: %s", cache_path)
+        return cache_path.read_bytes().decode("utf-8", errors="replace")
+
+    logger.info("Downloading %s", url)
+    response = _download(url)
+    if response is None:
+        return None
+    _save(cache_path, lambda path: path.write_bytes(response.content))
+    return response.content.decode("utf-8", errors="replace")
 
 
 def cik_to_str(cik):
@@ -149,6 +167,13 @@ def get_company_facts(cik, refresh=False):
     cik10 = cik_to_str(cik)
     url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik10}.json"
     return fetch_json(url, RAW_DIR / "companyfacts" / f"CIK{cik10}.json", refresh)
+
+
+def get_filing_document(cik, accession_number, document_name, refresh=False):
+    """The HTML of one document inside a filing (e.g. a 10-K's main document)."""
+    folder = accession_number.replace("-", "")
+    url = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{folder}/{document_name}"
+    return fetch_text(url, RAW_DIR / "documents" / f"{accession_number}_{document_name}", refresh)
 
 
 def main():

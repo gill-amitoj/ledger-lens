@@ -76,6 +76,7 @@ def parse_10k_filings(block, fy_by_accn):
             "filing_date": block["filingDate"][i],
             "report_date": block["reportDate"][i],
             "fiscal_year": fy_by_accn.get(accn),
+            "primary_document": block.get("primaryDocument", [None] * len(block["form"]))[i],
         })
     return filings, amendments
 

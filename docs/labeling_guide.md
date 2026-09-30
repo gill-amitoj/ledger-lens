@@ -1,5 +1,10 @@
 # Ground-truth labeling guide
 
+**Current scope (2026-09-29):** 5 rows, all from Apple's FY2025 10-K (revenue, net income,
+total assets, total liabilities, cash). Open the `filing_url`, then `aapl-20250927.htm`.
+Revenue and net income are on the Consolidated Statements of Operations; the other three on
+the Consolidated Balance Sheets. About 10 minutes.
+
 You fill in `data/ground_truth.csv` by hand, from the 10-K documents. The pipeline never
 writes to this file. Label **blind**: don't look at the pipeline's output while labeling.
 

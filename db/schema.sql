@@ -76,14 +76,17 @@ CREATE TABLE IF NOT EXISTS validation_results (
     UNIQUE (company_id, fiscal_year, check_name)
 );
 
--- Comparison of each hand-labeled value (data/ground_truth.csv) with the pipeline.
--- Fully recomputed by src/evaluate.py; the CSV is the source of truth.
+-- Comparison of each checked value with the pipeline. Two sources, never mixed:
+--   'human'   = data/ground_truth.csv, labeled by hand (ground truth)
+--   'machine' = data/document_check.csv, read from the printed 10-K by src/document_check.py
+-- Fully recomputed by src/evaluate.py; the CSVs are the source of truth.
 -- ON DELETE CASCADE: re-running the pipeline replaces financial_values, which
 -- removes stale evaluation rows instead of blocking the delete.
 CREATE TABLE IF NOT EXISTS ground_truth_results (
     id                 SERIAL PRIMARY KEY,
-    financial_value_id INTEGER NOT NULL UNIQUE
+    financial_value_id INTEGER NOT NULL
         REFERENCES financial_values(id) ON DELETE CASCADE,
+    source             TEXT    NOT NULL CHECK (source IN ('human', 'machine')),
     gt_status          TEXT    NOT NULL
         CHECK (gt_status IN ('VALUE', 'NOT_REPORTED', 'NOT_APPLICABLE')),
     label_method       TEXT,             -- READ (printed line) or COMPUTED (added up by hand)
@@ -91,5 +94,6 @@ CREATE TABLE IF NOT EXISTS ground_truth_results (
     difference         NUMERIC,          -- pipeline value - expected value
     relative_error     NUMERIC,          -- |difference| / |expected value|
     is_correct         BOOLEAN NOT NULL,
-    error_type         TEXT
+    error_type         TEXT,
+    UNIQUE (financial_value_id, source)
 );
