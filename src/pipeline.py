@@ -7,6 +7,7 @@ to PostgreSQL.
 Usage:
     python -m src.pipeline --all
     python -m src.pipeline --ticker AAPL
+    python -m src.pipeline --ticker AAPL --years 5
     python -m src.pipeline --ticker AAPL --no-db
     python -m src.pipeline --ticker AAPL --show-candidates net_income
 """
@@ -132,14 +133,29 @@ def save_company_run(run):
         db.replace_company_results(conn, company_id, candidate_rows, value_rows, validation_rows)
 
 
+def rejection_summary(candidates):
+    """e.g. '9 candidates: 1 eligible, 6 NOT_10K, 2 LATER_FILING' (or 'no candidates')."""
+    if not candidates:
+        return "no candidates"
+    counts = {}
+    for c in candidates:
+        reason = c["rejected_reason"] or "eligible"
+        counts[reason] = counts.get(reason, 0) + 1
+    order = sorted(counts, key=lambda r: (r != "eligible", r))
+    noun = "candidate" if len(candidates) == 1 else "candidates"
+    return f"{len(candidates)} {noun}: " + ", ".join(f"{counts[r]} {r}" for r in order)
+
+
 def print_results(run, show_candidates=None):
     """Detailed view for one company."""
     df = pd.DataFrame(run["results"])
     df["value"] = [f"{r['value']:,}" if r["value"] is not None else "" for r in run["results"]]
     df["derived"] = df["is_derived"].map({True: "yes", False: ""})
+    df["candidates"] = [rejection_summary(run["candidates_by_key"][(r["fiscal_year"], r["metric"])])
+                        for r in run["results"]]
     df = df.fillna("")
-    print(df[["fiscal_year", "metric", "status", "value", "confidence", "derived", "period_start",
-              "period_end", "candidate_count", "source_tag"]].to_string(index=False))
+    print(df[["fiscal_year", "metric", "status", "value", "confidence", "derived",
+              "period_end", "candidates", "source_tag"]].to_string(index=False))
     print("\nReasons:")
     for r in run["results"]:
         print(f"  FY{r['fiscal_year']} {r['metric']:<20} {r['selection_reason']}")
@@ -183,6 +199,10 @@ def print_summary(runs):
     print(summary.to_string(index=False))
     totals = summary.drop(columns=["ticker", "years"]).sum()
     print("\nTotals: " + ", ".join(f"{k} {v}" for k, v in totals.items()))
+    all_candidates = [c for run in runs for (_fy, metric), cs in run["candidates_by_key"].items()
+                      if metric not in derivations.HELPERS for c in cs]
+    print("Candidates for the 10 metrics: " + rejection_summary(all_candidates).split(": ", 1)[1]
+          + f" (total {len(all_candidates)})")
 
     print("\nNot SELECTED:")
     for run in runs:
@@ -210,6 +230,7 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--ticker", help="Run one company (detailed output)")
     group.add_argument("--all", action="store_true", help="Run every company in config/companies.yaml")
+    parser.add_argument("--years", type=int, default=3, help="How many recent fiscal years (default 3)")
     parser.add_argument("--refresh", action="store_true", help="Re-download SEC data")
     parser.add_argument("--no-db", action="store_true", help="Print only, don't save to the database")
     parser.add_argument("--show-candidates", metavar="METRIC",
@@ -224,7 +245,7 @@ def main():
 
     runs = []
     for ticker in tickers:
-        run = run_company(ticker, refresh=args.refresh)
+        run = run_company(ticker, n_years=args.years, refresh=args.refresh)
         if run is None:
             continue
         runs.append(run)

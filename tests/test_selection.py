@@ -178,3 +178,11 @@ def test_explore_period_fiscal_year():
     assert period_fiscal_year("2023-07-01", ten_ks) is None   # before the earliest 10-K: unknown
     assert period_fiscal_year("2024-12-28", ten_ks) == 2025   # after the latest 10-K: next year
     assert period_fiscal_year("2026-12-31", ten_ks) is None   # far beyond: unknown
+
+
+def test_rejection_summary_counts_by_reason():
+    from src.pipeline import rejection_summary
+    candidates = [{"rejected_reason": None}, {"rejected_reason": "NOT_10K"},
+                  {"rejected_reason": "NOT_10K"}, {"rejected_reason": "LATER_FILING"}]
+    assert rejection_summary(candidates) == "4 candidates: 1 eligible, 1 LATER_FILING, 2 NOT_10K"
+    assert rejection_summary([]) == "no candidates"
