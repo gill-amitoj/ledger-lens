@@ -31,3 +31,12 @@
 ## 2026-09-29 — Some metrics are genuinely not reported
 - **What:** JNJ and XOM report no operating income; AMZN, WMT, CAT, XOM no gross profit; XOM no cost of revenue; CAT no parent-only stockholders' equity (NCI exists); JPM no CashAndCashEquivalentsAtCarryingValue.
 - **Status:** correct MISSING (27 values). Counts against coverage, not accuracy.
+
+## 2026-09-29 — Equity derivation treats NCI = 0 as "NCI present" (found by the document check)
+- **What:** `derivations.derive_equity` only fills stockholders_equity from total_equity when NO MinorityInterest fact exists. CAT tagged MinorityInterest = 0 for 2025-12-31, so the pipeline left CAT FY2025 stockholders_equity MISSING although parent equity = total equity = 21,318M. For FY2024/2023 CAT's NCI was 3M / 9M; parent equity (total − NCI) isn't printed and isn't computed by the pipeline.
+- **Impact:** 3 MISSING values that could be filled (1 by treating NCI = 0 as no NCI, 2 by computing total − NCI).
+- **Status:** NOT fixed. Decide whether to fix (it's a real logic gap, found after seeing check results, so any fix must be disclosed as such).
+
+## 2026-09-29 — WMT gross profit printed only in MD&A
+- **What:** Walmart prints gross profit in MD&A ("Consolidated Results of Operations") but doesn't tag GrossProfit in XBRL. The pipeline (tag-based) reports MISSING for all 3 years.
+- **Status:** by design (decision: gross profit is not derived). Counted as a coverage gap.

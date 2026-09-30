@@ -20,31 +20,45 @@ Numbers below are real output from 2026-09-29.
 
 ## Triage of all 18 disagreements
 
-A disagreement means one side is wrong. For each, I opened the table the reader used.
+18 = 12 disagreements on values the pipeline SELECTED + 6 where the pipeline said MISSING
+but the reader found a number. Every one was opened individually (the reader's table, and
+the company's own statement line).
 
-| company | metric (years) | pipeline | reader read | reader's table was... | verdict |
-|---|---|---|---|---|---|
-| AMZN | gross_profit (2023) | MISSING | −1,424M | summarized financials of **Rivian** (an Amazon investee), "Nine Months Ended Sept 30, 2023" | reader error |
-| AMZN | total_liabilities (2023) | 325,979M (derived) | 5,904M | Rivian's balance sheet (same note) | reader error |
-| JNJ | cash (2025) | 19,709M | 0.2B | purchase-price allocation of an acquisition ("Assets acquired: Cash $0.2") | reader error |
-| JNJ | cash (2023) | 21,859M | 1,238M | table 195, in the notes (same pattern as 2025; not individually opened) | reader error (likely) |
-| JPM | total_liabilities (2023-25) | 3.5-4.1T | 23-29B | assets/liabilities of consolidated VIEs (a note) | reader error |
-| JPM | stockholders_equity (2023-25) | 328-362B | 300-342B | capital **allocated to business lines**, common equity only (excludes preferred stock) | reader error |
-| KO | total_liabilities (2023-25) | 70-74B (derived) | 0.96-1.3B | fair values of hedging derivatives (a note) | reader error |
-| CAT | stockholders_equity (2023-25) | MISSING | 19.5-21.3B | the balance sheet, but the line is "Total shareholders' equity", which **includes** noncontrolling interest (it equals the pipeline's total_equity) | reader error (wrong concept); pipeline's MISSING follows the documented NCI rule |
-| WMT | gross_profit (2025, 2026) | MISSING | 162.8B, 171.0B | MD&A "Consolidated Results of Operations", footnoted "Gross profit(2)" | **pipeline coverage gap**: Walmart prints gross profit in MD&A but doesn't tag it in XBRL, and the pipeline only uses the `GrossProfit` tag |
+### The 12 selected values: 0 pipeline errors
 
-Tables marked "same pattern" were not opened one by one; one example per company was.
+For each, the reader's number came from a note or another entity, and the pipeline's number
+was confirmed on the company's own statement:
+
+| company | metric (years) | pipeline | reader's table was... | pipeline value confirmed by |
+|---|---|---|---|---|
+| AMZN | total_liabilities (2023) | 325,979M (derived) | **Rivian's** summarized balance sheet (an Amazon investee) | printed total liabilities & equity 527,854 − total equity 201,875 = 325,979 |
+| JNJ | cash (2025, 2023) | 19,709M; 21,859M | acquisition purchase-price allocation (2025); discontinued-operations note (2023) | balance-sheet line "Cash and cash equivalents (Notes 1 and 2)"; the "(Notes 1 and 2)" suffix is why the reader missed it |
+| JPM | total_liabilities (2023-25) | 3.55T, 3.66T, 4.06T | assets/liabilities of consolidated VIEs (a note) | "Total liabilities(a)" on the Consolidated balance sheets |
+| JPM | stockholders_equity (2023-25) | 327.9B, 344.8B, 362.4B | capital allocated to business lines (common equity only) | "Total stockholders' equity" in the consolidated highlights and capital tables |
+| KO | total_liabilities (2023-25) | 70.2B, 74.2B, 70.5B (derived) | fair values of hedging derivatives (a note) | printed total liabilities & equity − total equity (97,703 − 27,480; 100,549 − 26,372; 104,816 − 34,275) |
+
+For the 4 derived values (AMZN, KO) the confirmation uses the same arithmetic as the
+pipeline, on printed totals; it shows the inputs are right, not an independent sum of lines.
+
+### The 6 MISSING values: 5 pipeline coverage gaps, 1 correct MISSING
+
+| company | metric (years) | reader read | verdict |
+|---|---|---|---|
+| AMZN | gross_profit (2023) | −1,424M from **Rivian's** financials | reader error; AMZN prints no gross profit, pipeline's MISSING is correct |
+| WMT | gross_profit (2025, 2026) | 162,785M; 171,018M from MD&A "Consolidated Results of Operations" | **pipeline coverage gap**: printed in MD&A, not tagged in XBRL; pipeline uses only the `GrossProfit` tag |
+| CAT | stockholders_equity (2025) | 21,318M ("Total shareholders' equity") | **pipeline coverage gap (logic bug)**: CAT tagged noncontrolling interest = **0** for 2025, so parent equity = total equity = 21,318. The derivation rule treats "an NCI fact exists" as "NCI present" and refuses; it should treat NCI = 0 as no NCI |
+| CAT | stockholders_equity (2024, 2023) | 19,494M; 19,503M (the total INCLUDING NCI of 3M and 9M) | both sides wrong: the reader's number includes NCI; the true parent equity (19,491; 19,494) isn't printed, and the pipeline doesn't compute total − NCI, so it's a **coverage gap** |
 
 ## What this shows
 
-- **No disagreement was traced to a wrong value selected by the pipeline.** 16 of 18 are the
-  reader taking the first matching label anywhere in the document, including notes about
-  other entities (Rivian, VIEs, an acquisition, derivatives). 2 are a real pipeline gap
-  (WMT gross profit printed only in MD&A).
+- **Of the 258 selected values the reader could compare, no disagreement was traced to a
+  wrong pipeline value** (12 disagreements, all 12 confirmed on the company's own statements).
+- **Coverage gaps found: 5** (WMT gross profit x2, CAT stockholders' equity x3), including one
+  logic bug (NCI = 0 treated as NCI present). Not fixed yet; see docs/problems_log.md.
 - **What agreement does NOT prove:** the printed tables and the XBRL facts come from the same
-  filing, so an error the company made in both would be invisible here. And the reader was
-  written by the same assistant that wrote the pipeline.
+  filing, so an error the company made in both would be invisible here. The reader reads only
+  the displayed table text (it never reads the `ix:` XBRL tags), but it was written by the
+  same assistant that wrote the pipeline.
 - **Known reader weakness:** it doesn't know which table is the balance sheet or income
-  statement. Restricting it to the primary statements would remove most false alarms. That
-  change was NOT made after seeing these results, to avoid tuning the checker until it agrees.
+  statement, so it can take a matching label from a note about another entity. Not fixed after
+  seeing these results, to avoid tuning the checker until it agrees.
