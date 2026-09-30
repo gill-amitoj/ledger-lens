@@ -186,3 +186,13 @@ def test_rejection_summary_counts_by_reason():
                   {"rejected_reason": "NOT_10K"}, {"rejected_reason": "LATER_FILING"}]
     assert rejection_summary(candidates) == "4 candidates: 1 eligible, 1 LATER_FILING, 2 NOT_10K"
     assert rejection_summary([]) == "no candidates"
+
+
+def test_status_cell_one_letter_per_year_newest_first():
+    from src.pipeline import status_cell
+    results = [
+        {"fiscal_year": 2023, "status": "MISSING", "is_derived": False},
+        {"fiscal_year": 2025, "status": "SELECTED", "is_derived": False},
+        {"fiscal_year": 2024, "status": "SELECTED", "is_derived": True},
+    ]
+    assert status_cell(results) == "SDM"

@@ -28,6 +28,9 @@ REQUEST_TIMEOUT_SECONDS = 30
 
 _last_request_time = 0.0
 
+# Counters for reporting (pipeline logs them per company).
+stats = {"http_requests": 0, "cache_hits": 0}
+
 
 def get_user_agent():
     """Return SEC_USER_AGENT from the environment, or refuse to run without it."""
@@ -66,6 +69,7 @@ def _download_json(url):
         _wait_for_rate_limit()
         response = None
         try:
+            stats["http_requests"] += 1
             response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
         except (requests.ConnectionError, requests.Timeout) as error:
             problem = f"network error: {error}"
@@ -94,6 +98,7 @@ def fetch_json(url, cache_path, refresh=False):
     cache_path = Path(cache_path)
 
     if cache_path.exists() and not refresh:
+        stats["cache_hits"] += 1
         logger.info("Cache hit: %s", cache_path)
         with open(cache_path) as f:
             return json.load(f)

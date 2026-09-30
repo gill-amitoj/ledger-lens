@@ -14,6 +14,7 @@ Usage:
 
 import argparse
 import logging
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -176,6 +177,31 @@ def print_results(run, show_candidates=None):
                        "accession_number", "filed_date", "fy", "rejected_reason"]].to_string(index=False))
 
 
+STATUS_LETTER = {"SELECTED": "S", "MISSING": "M", "NOT_APPLICABLE": "N", "AMBIGUOUS": "A"}
+
+
+def status_cell(results):
+    """One letter per fiscal year, newest first: S, D (derived), M, N or A."""
+    letters = []
+    for r in sorted(results, key=lambda r: r["fiscal_year"], reverse=True):
+        letters.append("D" if r["is_derived"] else STATUS_LETTER[r["status"]])
+    return "".join(letters)
+
+
+def print_status_matrix(runs):
+    """Company x metric table; each cell = one letter per year, newest first."""
+    metrics = list(load_yaml("metrics.yaml"))
+    rows = []
+    for run in runs:
+        row = {"ticker": run["ticker"]}
+        for metric in metrics:
+            row[metric] = status_cell([r for r in run["results"] if r["metric"] == metric])
+        rows.append(row)
+    print("\nStatus by company x metric (one letter per year, newest first):")
+    print("  S = selected, D = derived, M = missing, N = not applicable, A = ambiguous")
+    print(pd.DataFrame(rows).to_string(index=False))
+
+
 def print_summary(runs):
     """One line per company: status counts and check results, then the exceptions."""
     rows = []
@@ -194,15 +220,21 @@ def print_summary(runs):
             "check PASS": int((checks == True).sum()),  # noqa: E712
             "FAIL": int((checks == False).sum()),  # noqa: E712
             "SKIP": int(checks.isna().sum()),
+            "seconds": round(run["stats"]["seconds"], 2),
+            "HTTP": run["stats"]["http_requests"],
+            "cache": run["stats"]["cache_hits"],
         })
     summary = pd.DataFrame(rows)
     print(summary.to_string(index=False))
     totals = summary.drop(columns=["ticker", "years"]).sum()
-    print("\nTotals: " + ", ".join(f"{k} {v}" for k, v in totals.items()))
+    print("\nTotals: " + ", ".join(f"{k} {v:.2f}" if k == "seconds" else f"{k} {int(v)}"
+                                   for k, v in totals.items()))
     all_candidates = [c for run in runs for (_fy, metric), cs in run["candidates_by_key"].items()
                       if metric not in derivations.HELPERS for c in cs]
     print("Candidates for the 10 metrics: " + rejection_summary(all_candidates).split(": ", 1)[1]
           + f" (total {len(all_candidates)})")
+
+    print_status_matrix(runs)
 
     print("\nNot SELECTED:")
     for run in runs:
@@ -245,12 +277,23 @@ def main():
 
     runs = []
     for ticker in tickers:
+        started = time.perf_counter()
+        requests_before = sec_client.stats["http_requests"]
+        hits_before = sec_client.stats["cache_hits"]
+
         run = run_company(ticker, n_years=args.years, refresh=args.refresh)
+        if run is not None and not args.no_db:
+            save_company_run(run)
+
+        seconds = time.perf_counter() - started
+        http_requests = sec_client.stats["http_requests"] - requests_before
+        cache_hits = sec_client.stats["cache_hits"] - hits_before
+        logger.info("%s done in %.2fs: %d HTTP request(s) to SEC, %d cache hit(s)",
+                    ticker, seconds, http_requests, cache_hits)
         if run is None:
             continue
+        run["stats"] = {"seconds": seconds, "http_requests": http_requests, "cache_hits": cache_hits}
         runs.append(run)
-        if not args.no_db:
-            save_company_run(run)
 
     if args.all:
         print_summary(runs)

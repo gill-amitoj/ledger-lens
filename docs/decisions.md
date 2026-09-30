@@ -221,3 +221,8 @@ Format: date — decision. Alternatives. Reason.
 - **Decision:** `tests/fixtures/validation_cases.json` holds named cases (incl. assets 100 / liabilities 80 / equity 10 must fail); `BadCo` fixture (companyfacts + submissions) plants three errors (unbalanced sheet, gross profit mismatch, negative cash) and runs through the real selection + validation code.
 - **Alternatives:** inline test dicts only.
 - **Reason:** the Stage 5 prompt asks for fixture files with deliberately bad data. Since real data produced 0 failures, these tests are the proof that failures ARE caught.
+
+## 2026-09-29 — Stage 6 catch-up: timing, request counts, status matrix
+- **Decision:** `sec_client.stats` counts every real HTTP request (each retry counts) and every cache hit; the pipeline logs seconds, HTTP requests and cache hits per company and adds them to the `--all` summary. `--all` also prints a company x metric table: one letter per year, newest first (S selected, D derived, M missing, N not applicable, A ambiguous).
+- **Alternatives:** count only successful downloads; a long-format table with one row per company-metric-year.
+- **Reason:** the Stage 6 prompt asks for processing time, number of API requests, and a company x metric x status view. Counting retries shows true load on SEC. Measured: from cache ~0.05 s and 0 requests per company; AAPL with `--refresh` 1.44 s and 3 requests.

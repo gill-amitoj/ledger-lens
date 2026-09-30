@@ -99,3 +99,16 @@ def test_refresh_redownloads_even_if_cached(monkeypatch, tmp_path):
 
     assert sec_client.fetch_json("https://example.test", cache_file, refresh=True) == {"version": "new"}
     assert json.loads(cache_file.read_text()) == {"version": "new"}
+
+
+def test_stats_count_requests_and_cache_hits(monkeypatch, tmp_path):
+    before = dict(sec_client.stats)
+    calls = []
+    responses = [FakeResponse(503), FakeResponse(200, {"a": 1})]
+    monkeypatch.setattr(sec_client.requests, "get", fake_get_returning(responses, calls))
+    cache_file = tmp_path / "x.json"
+
+    sec_client.fetch_json("https://example.test", cache_file)   # 2 HTTP requests (1 retry)
+    sec_client.fetch_json("https://example.test", cache_file)   # cache hit
+    assert sec_client.stats["http_requests"] - before["http_requests"] == 2
+    assert sec_client.stats["cache_hits"] - before["cache_hits"] == 1
