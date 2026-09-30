@@ -2,6 +2,9 @@
 # type: duration = income-statement item (start + end, must be ~1 year)
 #       instant  = balance-sheet item (end only, a point in time)
 # tags: tried in order; the first tag with a valid candidate wins.
+# fallback_tags: tags in the list that are SUBSTITUTES (a slightly different concept,
+#       used only because the standard tag is absent). Using one lowers confidence.
+#       Standard equivalent tags (e.g. Revenues vs RevenueFromContract...) are not listed.
 # not_applicable_for: company types (see companies.company_type) where the
 #       metric doesn't exist; status becomes NOT_APPLICABLE instead of MISSING.
 # Derivations (liabilities, equity with/without NCI) live in src/derivations.py.
@@ -39,6 +42,8 @@ net_income:
   tags:
     - NetIncomeLoss                                   # attributable to the parent (excludes NCI)
     - NetIncomeLossAvailableToCommonStockholdersBasic # fallback, e.g. CAT
+  fallback_tags:
+    - NetIncomeLossAvailableToCommonStockholdersBasic
 
 total_assets:
   type: instant

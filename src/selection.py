@@ -20,6 +20,7 @@ def empty_result(candidates, status=MISSING, reason=""):
         "candidate_count": len(candidates),
         "is_derived": False,
         "possible_restatement": False,
+        "other_tag_disagrees": False,
         "selection_reason": reason,
     }
 
@@ -72,6 +73,7 @@ def select(candidates, tags_in_priority):
 
     other_tag_values = {c["value"] for c in eligible if c["xbrl_tag"] != tag and c["value"] != chosen["value"]}
     if other_tag_values:
+        result["other_tag_disagrees"] = True
         notes.append(f"NOTE: lower-priority tags report different value(s) {sorted(other_tag_values)}")
 
     # Only the SAME tag counts: a different tag in a later filing is a different concept.

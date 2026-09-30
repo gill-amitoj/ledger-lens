@@ -19,6 +19,7 @@ import pandas as pd
 import yaml
 
 import companies
+import confidence
 import db
 import derivations
 import sec_client
@@ -91,14 +92,21 @@ def run_company(ticker, cik=None, n_years=3, refresh=False):
     candidates_by_key = {}
     for filing in filings:
         year = select_year(facts, filing, metrics, kind, candidates_by_key)
-        for metric_name, choice in year.items():
-            results.append({"ticker": ticker, "fiscal_year": filing["fiscal_year"],
-                            "metric": metric_name, **choice})
 
         values = {m: r["value"] for m, r in year.items() if r["status"] == SELECTED}
         derived_metrics = {m for m, r in year.items() if r["is_derived"]}
-        for check in run_all_checks(values, derived_metrics):
+        checks = run_all_checks(values, derived_metrics)
+        for check in checks:
             validations.append({"fiscal_year": filing["fiscal_year"], **check})
+
+        for metric_name, choice in year.items():
+            failed = [c["check_name"] for c in checks if c["passed"] is False and metric_name in c["inputs"]]
+            score, reasons = confidence.score(choice, metrics[metric_name].get("fallback_tags", []), failed)
+            text = confidence.describe(score, reasons, failed)
+            if text:
+                choice["selection_reason"] += "; " + text
+            results.append({"ticker": ticker, "fiscal_year": filing["fiscal_year"],
+                            "metric": metric_name, **choice, "confidence": score})
 
     return {
         "cik": cik,
@@ -134,11 +142,11 @@ def save_company_run(run):
 def print_results(run, show_candidates=None):
     """Detailed view for one company."""
     df = pd.DataFrame(run["results"])
-    df["value"] = df["value"].map(lambda v: f"{v:,}" if pd.notna(v) else "")
+    df["value"] = [f"{r['value']:,}" if r["value"] is not None else "" for r in run["results"]]
     df["derived"] = df["is_derived"].map({True: "yes", False: ""})
     df = df.fillna("")
-    print(df[["fiscal_year", "metric", "status", "value", "derived", "period_start", "period_end",
-              "candidate_count", "source_tag"]].to_string(index=False))
+    print(df[["fiscal_year", "metric", "status", "value", "confidence", "derived", "period_start",
+              "period_end", "candidate_count", "source_tag"]].to_string(index=False))
     print("\nReasons:")
     for r in run["results"]:
         print(f"  FY{r['fiscal_year']} {r['metric']:<20} {r['selection_reason']}")

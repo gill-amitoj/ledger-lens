@@ -171,3 +171,23 @@ Format: date — decision. Alternatives. Reason.
 - **Decision:** for a wrong value, in order: SIGN_ERROR (sign flipped), UNIT_MISMATCH (off by 1000x), PERIOD_MISMATCH (expected matches a NOT_ANNUAL candidate), WRONG_XBRL_TAG (matches another tag), RESTATEMENT (matches a later filing / 10-K/A). Otherwise UNCLASSIFIED (added to the taxonomy) for manual review. No value from pipeline: MISSING_VALUE, DUPLICATE_FACT (AMBIGUOUS and the answer was among the candidates), or NOT_APPLICABLE (status mismatch).
 - **Alternatives:** label every error by hand.
 - **Reason:** automatic where the evidence is unambiguous; UNCLASSIFIED keeps it honest rather than guessing.
+
+## 2026-09-29 — Stage 8: confidence = 1.0 minus fixed penalties, set BEFORE labeling
+- **Decision:** start at 1.0, subtract: failed validation check using the metric −0.4, possible restatement −0.3, derived value −0.2, substitute (fallback) tag −0.1, another tag reports a different value −0.1. Floor 0. Only SELECTED values get a score.
+- **Alternatives:** HIGH/MEDIUM/LOW tiers; learn weights from labels (logistic regression).
+- **Reason:** fully explainable per value. The weights were fixed while 0 of 300 rows were labeled, so the precision-vs-coverage curve can't be tuned to look good. Learning weights needs many more labels and a train/test split (future work).
+
+## 2026-09-29 — "Fallback tag" = explicit substitute tags only
+- **Decision:** `metrics.yaml` lists `fallback_tags` per metric (today only NetIncomeLossAvailableToCommonStockholdersBasic). Standard equivalent tags are never penalized.
+- **Alternatives:** penalize any tag that isn't first in the list.
+- **Reason:** the first version penalized AAPL/MSFT/AMZN/JNJ revenue and cost just because of list order (30 of 38 values at 0.9). List order says which tag to prefer when both exist, not that one is weaker. Changed before any labels existed.
+
+## 2026-09-29 — Review queue: confidence < 0.8, plus every AMBIGUOUS
+- **Decision:** `python src/confidence.py --review` lists AMBIGUOUS values and SELECTED values below 0.8.
+- **Alternatives:** < 0.9 (includes every derived and fallback value).
+- **Reason:** catches failed checks, restatements, and derived values with a second warning. A plain derived value (0.8) alone doesn't need a human.
+
+## 2026-09-29 — Precision-vs-coverage definition
+- **Decision:** only labeled rows with a value in the 10-K count. At threshold t, the pipeline answers every SELECTED value with confidence >= t. Coverage = answered / labeled values; precision = correct / answered. Saved to `docs/figures/precision_coverage.png`; the title warns when fewer than 30 labeled values exist (a rule of thumb, not a statistical test). The y-axis is zoomed to the data (floor on a round 10%); tick labels show the range.
+- **Alternatives:** count MISSING/NOT_APPLICABLE rows in coverage; always start the y-axis at 0.
+- **Reason:** the curve answers "if we only trust values above t, how many do we get and how often are they right?", the core trade-off of the research question.

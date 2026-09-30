@@ -6,11 +6,13 @@ the 10-K documents. This code only creates the empty template and reads it.
 Usage:
     python src/evaluate.py --make-template    # create the empty CSV (never overwrites)
     python src/evaluate.py                    # evaluate labeled rows, save + print report
+                                              # (+ precision-vs-coverage curve PNG)
 """
 
 import argparse
 import csv
 import logging
+import math
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -24,6 +26,8 @@ logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parent.parent
 GROUND_TRUTH_PATH = ROOT / "data" / "ground_truth.csv"
+CURVE_PATH = ROOT / "docs" / "figures" / "precision_coverage.png"
+FEW_LABELS = 30  # below this many labeled values, the curve is flagged as unreliable
 METRICS_PATH = ROOT / "config" / "metrics.yaml"
 
 KEY_COLUMNS = ["ticker", "fiscal_year", "metric", "period_end", "source_accession", "filing_url"]
@@ -198,6 +202,72 @@ def evaluate_row(gt, fv, candidates):
     return result
 
 
+# ---------- precision vs coverage ----------
+
+def precision_coverage(rows):
+    """One point per confidence threshold, strictest first.
+
+    Only rows where the 10-K has a value (gt_status VALUE) count. At threshold t the
+    pipeline "answers" every SELECTED value with confidence >= t:
+      coverage  = answered / all labeled values
+      precision = correct answers / answered
+    """
+    value_rows = [r for r in rows if r["gt_status"] == "VALUE"]
+    scored = [r for r in value_rows if r["confidence"] is not None]
+    points = []
+    for threshold in sorted({r["confidence"] for r in scored}, reverse=True):
+        answered = [r for r in scored if r["confidence"] >= threshold]
+        correct = sum(bool(r["is_correct"]) for r in answered)
+        points.append({"threshold": threshold, "answered": len(answered),
+                       "coverage": len(answered) / len(value_rows),
+                       "correct": correct, "precision": correct / len(answered)})
+    return points
+
+
+def plot_curve(points, n_labeled, path=CURVE_PATH):
+    """Save the precision-vs-coverage curve as a PNG (single series, labeled thresholds)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    ink, muted, surface, blue = "#0b0b0b", "#52514e", "#fcfcfb", "#2a78d6"
+    fig, ax = plt.subplots(figsize=(7, 4.5), facecolor=surface)
+    ax.set_facecolor(surface)
+    xs = [p["coverage"] for p in points]
+    ys = [p["precision"] for p in points]
+    ax.plot(xs, ys, color=blue, linewidth=2, marker="o", markersize=8,
+            markeredgecolor=surface, markeredgewidth=2)
+    # The curve falls to the right, so the empty side is below-left of each point.
+    for p in points:
+        ax.annotate(f"conf ≥ {p['threshold']}", (p["coverage"], p["precision"]),
+                    textcoords="offset points", xytext=(-8, -8), ha="right", va="top",
+                    fontsize=9, color=muted)
+
+    ax.set_xlim(0, 1.02)
+    y_floor = max(0.0, math.floor((min(ys) - 0.05) * 10) / 10)  # zoom in, on a round 10%
+    ax.set_ylim(y_floor, 1.005)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+    ax.set_xlabel("Coverage (share of labeled values answered)", color=muted)
+    ax.set_ylabel("Precision (share of answers correct)", color=muted)
+    title = f"Precision vs coverage by confidence threshold (n = {n_labeled} labeled values)"
+    if n_labeled < FEW_LABELS:
+        title += "\nFEW LABELS: not reliable yet"
+    ax.set_title(title, color=ink, fontsize=11, loc="left")
+    ax.grid(True, color="#e6e5e0", linewidth=0.8)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color("#c3c2b7")
+    ax.tick_params(colors=muted)
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150, facecolor=surface)
+    plt.close(fig)
+    logger.info("Saved curve to %s", path)
+
+
 # ---------- running + report ----------
 
 def evaluate(path=GROUND_TRUTH_PATH):
@@ -207,7 +277,7 @@ def evaluate(path=GROUND_TRUTH_PATH):
         values = {(r["ticker"], r["fiscal_year"], r["metric"]): r for r in cur.execute(
             """
             SELECT v.id, v.company_id, c.ticker, v.fiscal_year, v.metric, v.status, v.value,
-                   v.source_tag, v.is_derived
+                   v.source_tag, v.is_derived, v.confidence
             FROM financial_values v JOIN companies c ON c.id = v.company_id
             """).fetchall()}
         candidates = {}
@@ -225,7 +295,7 @@ def evaluate(path=GROUND_TRUTH_PATH):
             outcome = evaluate_row(gt, fv, candidates.get((fv["company_id"], fv["fiscal_year"], fv["metric"]), []))
             rows.append({**gt, **outcome, "financial_value_id": fv["id"],
                          "pipeline_status": fv["status"], "pipeline_value": fv["value"],
-                         "is_derived": fv["is_derived"]})
+                         "is_derived": fv["is_derived"], "confidence": fv["confidence"]})
 
         conn.execute("DELETE FROM ground_truth_results")
         cur.executemany(
@@ -261,6 +331,17 @@ def print_report(rows, unlabeled):
             table = selected.groupby(column)["is_correct"].agg(correct="sum", labeled="count")
             table["accuracy"] = (table["correct"] / table["labeled"]).map("{:.1%}".format)
             print(f"\nAccuracy by {column}:\n{table.to_string()}")
+
+    points = precision_coverage(rows)
+    if points:
+        n_labeled = int((df["gt_status"] == "VALUE").sum())
+        print(f"\nPrecision vs coverage ({n_labeled} labeled values):")
+        for p in points:
+            print(f"  confidence >= {p['threshold']}: answered {p['answered']}, "
+                  f"coverage {p['coverage']:.1%}, precision {p['correct']}/{p['answered']} = {p['precision']:.1%}")
+        if n_labeled < FEW_LABELS:
+            print(f"  (fewer than {FEW_LABELS} labeled values: treat these numbers as not reliable yet)")
+        plot_curve(points, n_labeled)
 
     errors = df[df["error_type"].notna()]
     if len(errors):

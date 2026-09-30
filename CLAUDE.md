@@ -137,4 +137,4 @@ UNCLASSIFIED (wrong, but no clear automatic cause; review by hand)
 9. README with real results and limitations
 Later (only if 0-9 are done): more companies/metrics, dashboard.
 
-Current stage: 7
+Current stage: 8

@@ -136,3 +136,20 @@ def test_not_applicable_must_match_status():
     result = evaluate_row(gt("NOT_APPLICABLE"), fv(status="MISSING", value=None), [])
     assert result["is_correct"] is False
     assert result["error_type"] == "NOT_APPLICABLE"
+
+
+# --- precision vs coverage ---
+
+def test_precision_coverage_points():
+    from evaluate import precision_coverage
+    rows = [
+        {"gt_status": "VALUE", "confidence": Decimal("1.0"), "is_correct": True},
+        {"gt_status": "VALUE", "confidence": Decimal("1.0"), "is_correct": True},
+        {"gt_status": "VALUE", "confidence": Decimal("0.8"), "is_correct": False},
+        {"gt_status": "VALUE", "confidence": None, "is_correct": False},       # pipeline MISSING
+        {"gt_status": "NOT_REPORTED", "confidence": None, "is_correct": True},  # not counted
+    ]
+    points = precision_coverage(rows)
+    assert [p["threshold"] for p in points] == [Decimal("1.0"), Decimal("0.8")]
+    assert points[0]["coverage"] == 2 / 4 and points[0]["precision"] == 1.0
+    assert points[1]["coverage"] == 3 / 4 and points[1]["precision"] == 2 / 3
