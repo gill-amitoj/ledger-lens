@@ -1,6 +1,6 @@
 """Pick one value per (company, fiscal year, metric) from its candidates, with a reason."""
 
-from candidates import LATER_FILING
+from src.candidates import LATER_FILING
 
 SELECTED = "SELECTED"
 MISSING = "MISSING"

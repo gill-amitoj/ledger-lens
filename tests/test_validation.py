@@ -1,6 +1,6 @@
 """Tests for validation checks. All numbers are made up."""
 
-from validation import (check_balance_sheet, check_part_not_greater, check_positive,
+from src.validation import (check_balance_sheet, check_part_not_greater, check_positive,
                         run_all_checks)
 
 BALANCED = {"total_assets": 1000, "total_liabilities": 600, "total_equity": 400}

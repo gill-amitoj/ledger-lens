@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-import sec_client
+from src import sec_client
 
 
 class FakeResponse:

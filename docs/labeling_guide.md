@@ -4,7 +4,7 @@ You fill in `data/ground_truth.csv` by hand, from the 10-K documents. The pipeli
 writes to this file. Label **blind**: don't look at the pipeline's output while labeling.
 
 You don't have to label everything at once. Unlabeled rows (blank `gt_status`) are
-skipped, never counted as wrong. Run `python src/evaluate.py` any time.
+skipped, never counted as wrong. Run `python -m src.evaluate` any time.
 
 ## Which document
 Each row names its 10-K: `source_accession` and `filing_url`. Open the URL, then the main
@@ -42,7 +42,7 @@ Leave `gt_status` empty for rows you haven't done yet.
 
 ## After labeling
 ```
-python src/evaluate.py
+python -m src.evaluate
 ```
 The report shows accuracy on selected values, coverage, breakdowns by metric/company/
 READ vs COMPUTED/derived, and each error. Re-run it after every pipeline run.

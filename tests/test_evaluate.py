@@ -4,8 +4,8 @@ from decimal import Decimal
 
 import pytest
 
-import evaluate
-from evaluate import evaluate_row, load_ground_truth, parse_printed_value
+from src import evaluate
+from src.evaluate import evaluate_row, load_ground_truth, parse_printed_value
 
 MILLION = Decimal(1_000_000)
 HEADER = ",".join(evaluate.KEY_COLUMNS + evaluate.LABEL_COLUMNS)
@@ -141,7 +141,7 @@ def test_not_applicable_must_match_status():
 # --- precision vs coverage ---
 
 def test_precision_coverage_points():
-    from evaluate import precision_coverage
+    from src.evaluate import precision_coverage
     rows = [
         {"gt_status": "VALUE", "confidence": Decimal("1.0"), "is_correct": True},
         {"gt_status": "VALUE", "confidence": Decimal("1.0"), "is_correct": True},

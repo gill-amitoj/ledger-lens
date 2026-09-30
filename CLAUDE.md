@@ -24,6 +24,10 @@ I am learning. I must be able to explain every part of this project in an interv
 - NEVER create, fill, or edit values in `data/ground_truth.csv`. Only I fill that file,
   by reading the actual 10-K documents. You may create the empty template and the code
   that reads it.
+- Exception (decided 2026-09-29): Claude may build an AUTOMATED cross-check of pipeline
+  values against the printed 10-K statements, stored separately (e.g.
+  `data/document_check.csv`) and always described as machine-read, never as ground truth.
+  Human ground truth = a small Apple spot-check that I do myself.
 
 ## Tech stack
 - Python 3.11+, virtual environment in `.venv`

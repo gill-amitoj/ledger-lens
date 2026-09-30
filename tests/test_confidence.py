@@ -2,8 +2,8 @@
 
 from decimal import Decimal
 
-from confidence import describe, score
-from selection import MISSING, SELECTED, empty_result
+from src.confidence import describe, score
+from src.selection import MISSING, SELECTED, empty_result
 
 
 def selected(**flags):

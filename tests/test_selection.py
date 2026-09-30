@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-import companies
-from candidates import LATER_FILING, NOT_10K, NOT_ANNUAL, AMENDMENT, list_candidates
-from selection import AMBIGUOUS, MISSING, SELECTED, select
+from src import companies
+from src.candidates import LATER_FILING, NOT_10K, NOT_ANNUAL, AMENDMENT, list_candidates
+from src.selection import AMBIGUOUS, MISSING, SELECTED, select
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -133,7 +133,7 @@ def test_restatement_only_compares_same_tag():
 
 
 def test_not_applicable_status():
-    from selection import NOT_APPLICABLE, not_applicable
+    from src.selection import NOT_APPLICABLE, not_applicable
     result = not_applicable([], "Not applicable to company type 'bank'")
     assert result["status"] == NOT_APPLICABLE
     assert result["value"] is None
@@ -167,3 +167,14 @@ def test_extra_filing_files_loaded_until_enough_10ks(facts):
     found = companies.find_last_n_10ks(submissions, facts, 3, fake_fetch)
     assert [f["fiscal_year"] for f in found] == [2024, 2023, 2022]
     assert fetched == ["extra-001.json", "extra-002.json"]  # stopped before extra-003
+
+
+def test_explore_period_fiscal_year():
+    from src.explore import period_fiscal_year
+    ten_ks = [("2023-09-30", 2023), ("2024-09-28", 2024)]
+    assert period_fiscal_year("2024-09-28", ten_ks) == 2024   # the 10-K's own period end
+    assert period_fiscal_year("2023-12-30", ten_ks) == 2024   # Q1 of FY2024
+    assert period_fiscal_year("2023-09-30", ten_ks) == 2023   # earliest 10-K's own end: known
+    assert period_fiscal_year("2023-07-01", ten_ks) is None   # before the earliest 10-K: unknown
+    assert period_fiscal_year("2024-12-28", ten_ks) == 2025   # after the latest 10-K: next year
+    assert period_fiscal_year("2026-12-31", ten_ks) is None   # far beyond: unknown

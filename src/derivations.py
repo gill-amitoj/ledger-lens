@@ -9,7 +9,7 @@ Rules (see docs/decisions.md):
    total_liabilities = LiabilitiesAndStockholdersEquity - total_equity (incl. NCI).
 """
 
-from selection import MISSING, SELECTED
+from src.selection import MISSING, SELECTED
 
 # Extra facts needed only for derivations. They go through the same candidate
 # listing and selection rules as the real metrics.

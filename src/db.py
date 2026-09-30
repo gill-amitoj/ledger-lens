@@ -1,8 +1,8 @@
 """Database connection, schema setup, and inserts for LedgerLens (plain SQL, no ORM).
 
 Usage:
-    python src/db.py          # connection test: prints the Postgres version
-    python src/db.py --init   # create tables from db/schema.sql
+    python -m src.db          # connection test: prints the Postgres version
+    python -m src.db --init   # create tables from db/schema.sql
 """
 
 import argparse

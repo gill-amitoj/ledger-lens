@@ -191,3 +191,23 @@ Format: date — decision. Alternatives. Reason.
 - **Decision:** only labeled rows with a value in the 10-K count. At threshold t, the pipeline answers every SELECTED value with confidence >= t. Coverage = answered / labeled values; precision = correct / answered. Saved to `docs/figures/precision_coverage.png`; the title warns when fewer than 30 labeled values exist (a rule of thumb, not a statistical test). The y-axis is zoomed to the data (floor on a round 10%); tick labels show the range.
 - **Alternatives:** count MISSING/NOT_APPLICABLE rows in coverage; always start the y-axis at 0.
 - **Reason:** the curve answers "if we only trust values above t, how many do we get and how often are they right?", the core trade-off of the research question.
+
+## 2026-09-29 — Ground truth: a random hand-labeled sample of 30 values
+- **Decision:** the ground-truth template will contain a random sample of 30 of the 300 values (fixed seed), labeled by hand from the 10-Ks. Replaces the all-300 template (and a brief plan for 150).
+- **Alternatives:** all 300 (~10-12 h of labeling); 150; no accuracy measurement (consistency checks only); machine-read labels (violates the CLAUDE.md rule that only the human fills ground truth, and isn't independent).
+- **Reason:** keeps an independent, human-verified accuracy number at ~1 hour of work. The cost is precision of the estimate: with n = 30 the README must report a confidence interval (e.g. 29/30 correct ≈ 83-99%), and per-metric or per-company breakdowns will be too small to draw conclusions from. Exact sampling design is decided in the Stage 7 catch-up.
+
+## 2026-09-29 — Verification: automated document cross-check + small human spot-check (supersedes the 30-value sample)
+- **Decision:** Claude builds an automated check of all 300 values against the printed financial statements in each 10-K, stored separately from ground truth and always called "machine-read". The human verifies ~5 Apple values by hand in `data/ground_truth.csv`. CLAUDE.md rule updated with this exception.
+- **Alternatives:** 30-value hand sample (~1 h); automated check only (zero human verification); all-human labeling.
+- **Reason:** the user chose not to do an hour of labeling. The automated check still tests the risky parts (right line = tag choice, right year = period choice) across all 300 values. Limitation to state in the README: it's an AI checking an AI-built pipeline, and the printed numbers come from the same filing as the XBRL facts; only the Apple spot-check is human-verified.
+
+## 2026-09-29 — Run everything as `python -m src.X` (package style)
+- **Decision:** `src/` is a package (`src/__init__.py`); imports are `from src import sec_client` / `from src.candidates import ...`; pytest uses `pythonpath = .`. Commands: `python -m src.pipeline --all`, `python -m src.explore --ticker AAPL --tag ...`, etc.
+- **Alternatives:** keep `python src/x.py`.
+- **Reason:** matches the project's stage prompts and standard Python practice. The old style no longer works.
+
+## 2026-09-29 — explore.py shows every fact unfiltered, plus period_fy / fy_label_ok
+- **Decision:** `explore.py --ticker --tag` prints ALL facts for the tag (all forms, all units), sorted by end date, with two added columns: `period_fy` (fiscal year of the period, from the 10-K period ends) and `fy_label_ok`. A period older than the earliest known 10-K, or more than a year after the latest, is `?` (never guessed).
+- **Alternatives:** the earlier filtered sections (fy=2025 10-Ks only, etc.).
+- **Reason:** the Stage 2 goal is to see the trap in the raw data; filtering hid most of it. The first version guessed the fiscal year for old periods and mislabeled JNJ's 2017 Q4 as FY2018; fixed and covered by a test.

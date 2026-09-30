@@ -1,10 +1,12 @@
-"""Exploration script: print raw XBRL candidates so the data traps are visible.
+"""Exploration script: print EVERY raw XBRL fact for one tag, unfiltered.
 
-This does NOT select anything. It only shows the raw facts.
+The point is to SEE the fiscal-year trap: the 'fy' field is the fiscal year of
+the FILING, not of the fact. This script selects nothing; it only shows.
 
 Usage:
-    python src/explore.py                      # Apple, FY2025, revenue tag
-    python src/explore.py --fy 2024 --tag NetIncomeLoss
+    python -m src.explore --ticker AAPL --tag RevenueFromContractWithCustomerExcludingAssessedTax
+    python -m src.explore --ticker AAPL --tag Assets
+    python -m src.explore --ticker JNJ --tag RevenueFromContractWithCustomerExcludingAssessedTax
 """
 
 import argparse
@@ -13,131 +15,119 @@ from datetime import date
 
 import pandas as pd
 
-import sec_client
+from src import companies, sec_client
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_TAG = "RevenueFromContractWithCustomerExcludingAssessedTax"
-COLUMNS = ["start", "end", "days", "val", "fy", "fp", "form", "filed", "accn", "frame", "marker"]
+COLUMNS = ["val", "start", "end", "duration_days", "fy", "fp", "form", "filed", "accn", "frame",
+           "period_fy", "fy_label_ok"]
 
 
-def ten_k_filings(submissions):
-    """Return a DataFrame of 10-K and 10-K/A filings from the submissions JSON."""
-    recent = submissions["filings"]["recent"]
-    df = pd.DataFrame({
-        "form": recent["form"],
-        "reportDate": recent["reportDate"],
-        "filingDate": recent["filingDate"],
-        "accessionNumber": recent["accessionNumber"],
-    })
-    return df[df["form"].isin(["10-K", "10-K/A"])].reset_index(drop=True)
-
-
-def tag_facts(facts, tag):
-    """Return all USD facts for one us-gaap tag as a DataFrame (empty if the tag is missing)."""
+def all_facts(facts, tag):
+    """Every fact for one us-gaap tag, in every unit, as a DataFrame (empty if missing)."""
     tag_data = facts["facts"].get("us-gaap", {}).get(tag)
-    if tag_data is None or "USD" not in tag_data["units"]:
+    if tag_data is None:
         return pd.DataFrame()
-    df = pd.DataFrame(tag_data["units"]["USD"])
-    if "start" not in df.columns:
-        df["start"] = None  # instant facts (balance sheet) have no start date
-    df["days"] = df.apply(duration_days, axis=1)
+    frames = []
+    for unit, rows in tag_data["units"].items():
+        df = pd.DataFrame(rows)
+        df["unit"] = unit
+        frames.append(df)
+    df = pd.concat(frames, ignore_index=True)
+    for column in ("start", "frame"):
+        if column not in df.columns:
+            df[column] = None
     return df
 
 
-def duration_days(row):
-    """Days between start and end, or None for an instant fact."""
-    if not isinstance(row["start"], str):
-        return None
-    return (date.fromisoformat(row["end"]) - date.fromisoformat(row["start"])).days
+def duration_days(start, end):
+    if not isinstance(start, str):
+        return None  # instant fact (balance sheet): no start date
+    return (date.fromisoformat(end) - date.fromisoformat(start)).days
 
 
-def report_date_for_fy(facts_df, filings, fy):
-    """Find the reportDate of the 10-K whose facts are labelled fy.
+def period_fiscal_year(end, ten_ks):
+    """The fiscal year a period END belongs to, from the company's 10-K period ends.
 
-    Looks up the accession number of the fy-labelled 10-K facts in the
-    submissions filing list. Returns None if not found.
+    ten_ks: list of (report_date, fiscal_year), oldest first. A date belongs to the
+    fiscal year of the first 10-K ending on or after it, but only if we also know the
+    PREVIOUS 10-K (otherwise the matching 10-K may simply be missing from the list).
+    Up to one year after the latest 10-K = the next fiscal year. Otherwise None.
     """
-    rows = facts_df[(facts_df["fy"] == fy) & (facts_df["form"] == "10-K")]
-    if rows.empty:
-        return None
-    accn = rows["accn"].iloc[0]
-    match = filings[filings["accessionNumber"] == accn]
-    if match.empty:
-        return None
-    return match["reportDate"].iloc[0]
-
-
-def show(title, df, report_date=None):
-    """Print a titled table. Rows whose end equals report_date get a marker."""
-    print(f"\n{'=' * 100}\n{title}\n{'=' * 100}")
-    if df.empty:
-        print("(no rows)")
-        return
-    df = df.copy()
-    df["val"] = df["val"].map("{:,.0f}".format)
-    df["fy"] = df["fy"].astype("Int64")  # show 2025, not 2025.0
-    df["frame"] = df["frame"].fillna("")
-    df["start"] = df["start"].fillna("")
-    df["days"] = df["days"].astype("Int64")
-    df["marker"] = ""
-    if report_date is not None:
-        df.loc[df["end"] == report_date, "marker"] = "<-- end = 10-K reportDate"
-    columns = [c for c in COLUMNS if c in df.columns]
-    print(df[columns].sort_values(["end", "filed"]).to_string(index=False))
-    print(f"({len(df)} rows)")
+    for i, (report_date, fiscal_year) in enumerate(ten_ks):
+        if end <= report_date:
+            if i == 0 and end != report_date:
+                return None  # older than the earliest known 10-K: can't tell
+            return fiscal_year
+    if ten_ks and (date.fromisoformat(end) - date.fromisoformat(ten_ks[-1][0])).days <= 380:
+        return ten_ks[-1][1] + 1
+    return None
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Print raw XBRL candidates to see the data traps.")
-    parser.add_argument("--cik", type=int, default=320193, help="Company CIK (default: Apple)")
-    parser.add_argument("--fy", type=int, default=2025, help="Fiscal year label (the 'fy' field)")
-    parser.add_argument("--tag", default=DEFAULT_TAG, help="us-gaap duration tag to explore")
+    parser = argparse.ArgumentParser(description="Print every raw XBRL fact for one tag (unfiltered).")
+    parser.add_argument("--ticker", default="AAPL")
+    parser.add_argument("--tag", default=DEFAULT_TAG, help="us-gaap tag name")
+    parser.add_argument("--refresh", action="store_true", help="Re-download SEC data")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     pd.set_option("display.width", 250)
+    pd.set_option("display.max_rows", None)
 
-    submissions = sec_client.get_submissions(args.cik)
-    facts = sec_client.get_company_facts(args.cik)
+    cik = companies.resolve_cik(args.ticker, sec_client.get_company_tickers(args.refresh))
+    if cik is None:
+        logger.error("Ticker %s not found", args.ticker)
+        raise SystemExit(1)
+    submissions = sec_client.get_submissions(cik, args.refresh)
+    facts = sec_client.get_company_facts(cik, args.refresh)
     if submissions is None or facts is None:
-        logger.error("Could not load SEC data for CIK %s", args.cik)
-        return
+        logger.error("Could not load SEC data for %s", args.ticker)
+        raise SystemExit(1)
 
-    filings = ten_k_filings(submissions)
-    amendments = filings[filings["form"] == "10-K/A"]
-    if not amendments.empty:
-        logger.info("%d 10-K/A amendment(s) exist; ignored in this version", len(amendments))
+    # 1. The company's 10-Ks: this is how we know which fiscal year each period belongs to.
+    filings = [f for f in companies.list_10k_filings(submissions, facts) if f["fiscal_year"]]
+    print(f"\n{facts['entityName']} (CIK {cik}), 10-K filings in SEC's recent list:")
+    print(pd.DataFrame(filings)[["fiscal_year", "report_date", "filing_date", "accession_number"]]
+          .to_string(index=False))
+    ten_ks = sorted((f["report_date"], f["fiscal_year"]) for f in filings)
 
-    # A. The company's 10-K filings
-    print(f"\nCompany: {facts['entityName']}  (CIK {args.cik})")
-    print(f"\n{'=' * 100}\nA. 10-K filings (reportDate = fiscal period end)\n{'=' * 100}")
-    print(filings.to_string(index=False))
+    # 2. Every fact, unfiltered.
+    df = all_facts(facts, args.tag)
+    if df.empty:
+        logger.error("Tag %s not found for %s", args.tag, args.ticker)
+        raise SystemExit(1)
+    df["duration_days"] = [duration_days(s, e) for s, e in zip(df["start"], df["end"])]
+    df["period_fy"] = [period_fiscal_year(e, ten_ks) for e in df["end"]]
+    df["fy_label_ok"] = ["?" if pd.isna(pfy) or pd.isna(fy) else ("yes" if int(fy) == int(pfy) else "NO")
+                         for fy, pfy in zip(df["fy"], df["period_fy"])]
+    df = df.sort_values(["end", "start", "filed"], na_position="first")
 
-    # B. The fy trap: every fact labelled fy=<fy> in a 10-K
-    duration_df = tag_facts(facts, args.tag)
-    if duration_df.empty:
-        logger.error("Tag %s not found (in USD) for this company", args.tag)
-        return
-    report_date = report_date_for_fy(duration_df, filings, args.fy)
-    logger.info("FY%s 10-K reportDate: %s", args.fy, report_date)
-    in_fy_10k = duration_df[(duration_df["fy"] == args.fy) & (duration_df["form"] == "10-K")]
-    show(f"B. THE fy TRAP: {args.tag}, all facts with fy={args.fy} from 10-K filings",
-         in_fy_10k, report_date)
+    show = df.copy()
+    show["val"] = show["val"].map("{:,.0f}".format)
+    for column in ("fy", "period_fy", "duration_days"):
+        show[column] = [str(int(v)) if pd.notna(v) else "" for v in show[column]]
+    show = show.fillna("")
+    columns = COLUMNS + (["unit"] if df["unit"].nunique() > 1 else [])
+    print(f"\nEvery {args.tag} fact ({len(df)} rows), sorted by end date.")
+    print("period_fy = fiscal year the PERIOD belongs to (from the 10-K dates above);")
+    print("fy_label_ok = does SEC's 'fy' field equal period_fy?  ('?' = period outside the 10-Ks listed)\n")
+    print(show[columns].to_string(index=False))
 
-    # C. Instant facts: Assets has only an end date
-    assets_df = tag_facts(facts, "Assets")
-    in_fy_assets = assets_df[(assets_df["fy"] == args.fy) & (assets_df["form"] == "10-K")]
-    show(f"C. INSTANT FACTS: Assets, all facts with fy={args.fy} from 10-K filings (no start date)",
-         in_fy_assets, report_date)
-
-    # D. The same period reported again in later filings
-    older_fy = args.fy - 2
-    older_report_date = report_date_for_fy(duration_df, filings, older_fy)
-    same_period = duration_df[duration_df["end"] == older_report_date]
-    show(f"D. SAME PERIOD, MANY FILINGS: {args.tag}, every fact ending {older_report_date} "
-         f"(FY{older_fy} period end), from any form",
-         same_period, older_report_date)
+    # 3. Summary.
+    known = df[df["fy_label_ok"] != "?"]
+    wrong = known[known["fy_label_ok"] == "NO"]
+    periods = df.groupby("fy").apply(lambda g: g[["start", "end"]].drop_duplicates().shape[0],
+                                     include_groups=False)
+    print(f"\nSummary for {args.ticker} {args.tag}:")
+    print(f"  {len(df)} facts, {df[['start', 'end']].drop_duplicates().shape[0]} distinct periods, "
+          f"from {df['accn'].nunique()} filings ({', '.join(sorted(df['form'].unique()))})")
+    print(f"  {len(wrong)} of {len(known)} facts (with a known period) have an fy label that is NOT "
+          f"the fiscal year of their period")
+    if not periods.empty:
+        worst_fy = periods.idxmax()
+        print(f"  One fy label covers up to {periods.max()} different periods (fy={int(worst_fy)})")
 
 
 if __name__ == "__main__":

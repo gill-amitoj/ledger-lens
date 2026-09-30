@@ -1,7 +1,7 @@
 """Tests for derivations. All numbers are made up."""
 
-from derivations import apply_derivations
-from selection import MISSING, SELECTED, empty_result
+from src.derivations import apply_derivations
+from src.selection import MISSING, SELECTED, empty_result
 
 
 def selected(value, tag="Tag"):

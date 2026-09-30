@@ -1,10 +1,28 @@
 """Ticker -> CIK lookup, company type, and the list of a company's 10-K filings."""
 
 import logging
+from pathlib import Path
+
+import yaml
 
 logger = logging.getLogger(__name__)
 
+COMPANIES_CONFIG = Path(__file__).resolve().parent.parent / "config" / "companies.yaml"
 BANK_SIC_CODES = range(6020, 6030)  # 6020-6029: commercial banks, savings institutions
+
+
+def load_company_config():
+    """{ticker: cik_override or None} from config/companies.yaml."""
+    with open(COMPANIES_CONFIG) as f:
+        return {c["ticker"]: c.get("cik") for c in yaml.safe_load(f)["companies"]}
+
+
+def resolve_cik(ticker, tickers_json):
+    """CIK for a ticker: the override in config/companies.yaml if any, else SEC's lookup."""
+    override = load_company_config().get(ticker.upper())
+    if override:
+        return override
+    return get_cik(tickers_json, ticker) if tickers_json else None
 
 
 def get_cik(tickers_json, ticker):

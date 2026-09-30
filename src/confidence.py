@@ -5,7 +5,7 @@ The weights were fixed BEFORE any ground truth was labeled (see docs/decisions.m
 so the precision-vs-coverage curve measures the method honestly.
 
 Usage:
-    python src/confidence.py --review     # print the review queue from the database
+    python -m src.confidence --review     # print the review queue from the database
 """
 
 import argparse
@@ -15,7 +15,7 @@ from decimal import Decimal
 import pandas as pd
 from psycopg.rows import dict_row
 
-import db
+from src import db
 
 logger = logging.getLogger(__name__)
 

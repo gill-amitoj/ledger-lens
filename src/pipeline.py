@@ -5,10 +5,10 @@ where allowed, runs validation checks, prints results, and saves everything
 to PostgreSQL.
 
 Usage:
-    python src/pipeline.py --all
-    python src/pipeline.py --ticker AAPL
-    python src/pipeline.py --ticker AAPL --no-db
-    python src/pipeline.py --ticker AAPL --show-candidates net_income
+    python -m src.pipeline --all
+    python -m src.pipeline --ticker AAPL
+    python -m src.pipeline --ticker AAPL --no-db
+    python -m src.pipeline --ticker AAPL --show-candidates net_income
 """
 
 import argparse
@@ -18,14 +18,14 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-import companies
-import confidence
-import db
-import derivations
-import sec_client
-from candidates import list_candidates
-from selection import SELECTED, not_applicable, select
-from validation import run_all_checks
+from src import companies
+from src import confidence
+from src import db
+from src import derivations
+from src import sec_client
+from src.candidates import list_candidates
+from src.selection import SELECTED, not_applicable, select
+from src.validation import run_all_checks
 
 logger = logging.getLogger(__name__)
 
@@ -35,11 +35,6 @@ CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
 def load_yaml(name):
     with open(CONFIG_DIR / name) as f:
         return yaml.safe_load(f)
-
-
-def load_companies():
-    """{ticker: cik_override or None} from config/companies.yaml."""
-    return {c["ticker"]: c.get("cik") for c in load_yaml("companies.yaml")["companies"]}
 
 
 def select_year(facts, filing, metrics, kind, candidates_by_key):
@@ -64,14 +59,12 @@ def select_year(facts, filing, metrics, kind, candidates_by_key):
     return year
 
 
-def run_company(ticker, cik=None, n_years=3, refresh=False):
+def run_company(ticker, n_years=3, refresh=False):
     """Select all metrics for one company. Returns a dict, or None if SEC data is unavailable.
 
     Keys: cik, ticker, name, sector, filings, results, candidates_by_key, validations.
     """
-    if cik is None:
-        tickers = sec_client.get_company_tickers(refresh)
-        cik = companies.get_cik(tickers, ticker) if tickers else None
+    cik = companies.resolve_cik(ticker, sec_client.get_company_tickers(refresh))
     if cik is None:
         logger.error("Ticker %s not found", ticker)
         return None
@@ -227,12 +220,11 @@ def main():
     pd.set_option("display.width", 250)
     pd.set_option("display.max_colwidth", 120)
 
-    configured = load_companies()
-    tickers = list(configured) if args.all else [args.ticker.upper()]
+    tickers = list(companies.load_company_config()) if args.all else [args.ticker.upper()]
 
     runs = []
     for ticker in tickers:
-        run = run_company(ticker, cik=configured.get(ticker), refresh=args.refresh)
+        run = run_company(ticker, refresh=args.refresh)
         if run is None:
             continue
         runs.append(run)

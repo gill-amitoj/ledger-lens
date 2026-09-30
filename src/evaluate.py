@@ -4,8 +4,8 @@ The ground truth lives in data/ground_truth.csv and is filled in BY HAND from
 the 10-K documents. This code only creates the empty template and reads it.
 
 Usage:
-    python src/evaluate.py --make-template    # create the empty CSV (never overwrites)
-    python src/evaluate.py                    # evaluate labeled rows, save + print report
+    python -m src.evaluate --make-template    # create the empty CSV (never overwrites)
+    python -m src.evaluate                    # evaluate labeled rows, save + print report
                                               # (+ precision-vs-coverage curve PNG)
 """
 
@@ -20,7 +20,7 @@ import pandas as pd
 import yaml
 from psycopg.rows import dict_row
 
-import db
+from src import db
 
 logger = logging.getLogger(__name__)
 
