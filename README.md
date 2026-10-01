@@ -12,24 +12,32 @@ rules, and is evaluated against the numbers printed in the 10-K itself.
 **Research question:** how reliably can standardized financial metrics be automatically
 selected and validated from SEC XBRL data?
 
-## Results at a glance
+## Scope and headline results
 
-50 S&P 500 companies (10 chosen + 40 drawn at random) × 10 metrics × 3 fiscal years = **1,500 values** from **150 10-K filings**.
+**Population:** S&P 500 companies × 10 metrics × the last 3 fiscal years.
+**Random sample:** 40 companies drawn at random (seed 42) from the S&P 500, plus the 10
+hand-picked companies the project started with (reported separately, since they aren't random).
+In total 50 companies, 150 10-K filings, 1,500 values.
 
-| | |
+| random sample: 40 S&P 500 companies | estimate | 95% confidence interval |
+|---|---|---|
+| **Coverage**: applicable values the pipeline produced | **89.6%** (1,035 of 1,155) | 86.0% – 93.0% |
+| **Accuracy**: produced values that match the company's own 10-K | **99.6%** (1,031 of 1,035) | 98.9% – 100.0% |
+
+- Every one of the 1,035 values has a recorded verdict (none excluded).
+- Intervals are a **cluster bootstrap over companies** (10,000 resamples): values from the same
+  company aren't independent, so whole companies are resampled. `python -m src.sample_accuracy`
+- "Accuracy" is measured against the printed 10-K by a parser plus a recorded verdict for every
+  disagreement, not by hand-labeling; see [Limitations](#limitations).
+- Original 10 companies: coverage 91.1% (265 of 291), accuracy 100% (265 of 265).
+
+| other numbers (all 50 companies) | |
 |---|---|
-| Candidate XBRL facts considered | 4,347 (every one kept, with the reason it was accepted or rejected) |
-| Values selected | **1,300 of 1,446 applicable (89.9%)**, 116 of them derived |
-| Not applicable (banks, insurers) | 54 |
-| Missing (not reported by the company) | 146 |
-| Accounting checks run | 1,650: 1,429 pass, 3 fail, 218 skipped (an input missing) |
-| Compared with the printed 10-K | 1,051 values: **93.6% raw agreement** (984) |
-| After checking every disagreement in the filing | **1 confirmed pipeline error left** (1,050 of 1,051) |
-| Errors found along the way | 5 real pipeline errors as first measured; 4 fixed, 1 not fixable from SEC data |
-| Tests | 103 offline pytest tests |
-
-What "93.6% raw agreement" and "1 error left" mean, and what they don't, is explained in
-[Evaluation](#evaluation) and [Limitations](#limitations).
+| Candidate XBRL facts considered | 4,347, each kept with the reason it was accepted or rejected |
+| Not applicable (banks, insurers) / missing | 54 / 146 |
+| Accounting checks | 1,650 runs: 1,429 pass, 3 fail (one bank with no revenue tag), 218 skipped |
+| Raw agreement with the printed-table parser | 93.6% (984 of 1,051 compared); almost all differences were the parser's mistakes |
+| Tests | 106 offline pytest tests |
 
 ## The core problem: the fiscal-year trap
 
@@ -77,6 +85,7 @@ flowchart LR
 | `src/confidence.py` | Score 0-1 from warning signs; APPROVE ≥ 0.8, else REVIEW |
 | `src/document_check.py` | Independent-method check: reads values from the printed 10-K tables |
 | `src/evaluate.py` | Compares pipeline vs checks, precision-vs-coverage curve |
+| `src/sample_accuracy.py` | Coverage and accuracy with cluster-bootstrap 95% CIs for the random sample |
 
 ## Data source
 
@@ -117,24 +126,18 @@ On real data: 1,429 pass, 3 fail (all one bank with no revenue tag), 218 skipped
 
 ## Evaluation
 
-There's no free answer key, so two kinds of check were used:
+There's no free answer key, so every selected value was checked against the company's own 10-K:
 
-1. **Machine-read check (all companies).** `document_check.py` reads each value from the
-   *printed* 10-K tables: it finds the row by its label ("Total net sales"), takes the column
-   whose header year matches, and applies the printed scale ("In millions"). It reads only the
-   displayed text, never the XBRL tags, so it's a different method from the pipeline. It found
-   1,062 of 1,500 values; the rest it couldn't locate (e.g. lines that aren't printed, like
-   derived liabilities, or labels it doesn't know).
-2. **Adjudication.** Every disagreement was traced to the filing by opening the table each
-   side used. Verdicts and evidence: [data/document_check_adjudication.csv](data/document_check_adjudication.csv),
+1. **Printed-table parser.** `document_check.py` reads the *printed* 10-K tables: it finds a
+   row by its label ("Total net sales"), takes the column whose header year matches, and
+   applies the printed scale ("In millions"). It reads only the displayed text, never the XBRL
+   tags, so it's a different method from the pipeline. It located 1,062 of 1,500 values.
+2. **A recorded verdict for everything else.** Every disagreement, and every selected value the
+   parser couldn't locate (unusual labels, unlabeled total rows, derived values), was traced in
+   the filing. Each verdict and its evidence is in
+   [data/document_check_adjudication.csv](data/document_check_adjudication.csv); details in
    [docs/document_check_triage.md](docs/document_check_triage.md).
-
-| | as first measured | after fixes |
-|---|---|---|
-| values compared | 1,050 | 1,051 |
-| raw agreement | 982 (93.5%) | 984 (93.6%) |
-| disagreements that were the parser's mistake | 63 | 66 |
-| **confirmed pipeline errors** | **5** | **1** |
+3. **Confidence intervals** use only the 40 randomly drawn companies, resampling whole companies.
 
 ![Precision vs coverage](docs/precision_coverage_machine.png)
 
@@ -145,13 +148,15 @@ anywhere in the document, including segment tables, notes about *other* companie
 Amazon's note on its investee Rivian), and EPS notes. Its known weakness is documented and
 was deliberately not tuned after seeing results.
 
-**The 5 real pipeline errors, and what happened to them:**
+**Real pipeline errors found, and what happened to them:**
 
 | company | metric | cause | status |
 |---|---|---|---|
 | CoStar | cash FY2024 | the 10-K tags cash twice ("4,681.0" and "$4.7 billion"); SEC kept the rounded one | fixed: use the precise value from other filings |
 | CoStar | cash FY2023 | same, but no precise value exists anywhere in SEC's data | **not fixable**, documented |
 | Bunge | liabilities FY2023-25 | the printed total includes redeemable noncontrolling interest ("mezzanine" equity), so the derivation did too | fixed: subtract mezzanine equity |
+| Walmart | liabilities FY2024-26 | same mezzanine issue (~$293M); never compared by the parser, so it surfaced only when the fix was applied | fixed by the same rule |
+| Regency Centers | operating income FY2023-25 | the company tags property **NOI** as `OperatingIncomeLoss`; its income statement has no operating-income line | **open**: counted as 3 errors |
 
 **Other traps found by scaling from 10 to 50 companies:**
 - Companies mislabel their own fiscal year (Salesforce tagged two different 10-Ks as 2025;
@@ -169,15 +174,15 @@ errors to REVIEW; most REVIEW items were false flags. Details in the triage doc.
 
 ## Limitations
 
-- **No human-labeled ground truth.** Agreement with the printed 10-K is two readings of the
-  *same filing*: an error the company made in both the XBRL and the printed table is invisible.
-- The parser and the adjudication were built in the same project as the pipeline.
-- The 1,051 compared values are the ones the parser could find, not a random sample, and they
-  cluster in 150 filings, so no confidence interval is reported.
-- The fixes were made **after** seeing the errors; "1 error left" is measured on the same data
-  the fixes were designed on. A fresh sample of companies would be the real test.
-- 146 values are missing (e.g. companies that don't report gross profit); 4 values come from a
-  later 10-K because the original lacks the fact (marked in their reason).
+- **No hand-labeled ground truth.** "Correct" means the value matches the company's own 10-K, as
+  read by a parser and resolved by recorded verdicts. Both read the same filing, so an error the
+  company made in both the XBRL and the printed table is invisible.
+- The parser and the verdicts were made in the same project as the pipeline.
+- **The fixes were designed on the same 40 companies** used to measure accuracy, so 99.6% is
+  optimistic. A fresh random sample of companies would be the clean test.
+- 40 companies is a modest sample: the coverage interval is about ±3.5 points.
+- 146 values are missing (e.g. companies that don't report gross profit); 4 come from a later
+  10-K because the original lacks the fact (marked in their reason).
 - 10-K/A amendments are ignored; only the last 3 fiscal years are covered.
 
 ## How to run
@@ -201,6 +206,7 @@ python -m src.db --init
 python -m src.pipeline --all
 python -m src.document_check
 python -m src.evaluate --source machine
+python -m src.sample_accuracy
 pytest
 ```
 

@@ -67,3 +67,252 @@ CSGP,2023,cash,PIPELINE_ERROR,5215900000,"PIPELINE ERROR (precision): same round
 BG,2025,total_liabilities,PIPELINE_ERROR,27106000000,"PIPELINE ERROR (derivation): Bunge's total is 'Total liabilities, redeemable noncontrolling interest and equity', so the derived liabilities include redeemable NCI (mezzanine) of 53M."
 BG,2024,total_liabilities,PIPELINE_ERROR,13950000000,PIPELINE ERROR (derivation): derived liabilities include redeemable NCI (mezzanine) of 4M.
 BG,2023,total_liabilities,PIPELINE_ERROR,13557000000,PIPELINE ERROR (derivation): derived liabilities include redeemable NCI (mezzanine) of 1M.
+CEG,2023,revenue,PIPELINE_CORRECT,24918000000,Located in own 10-K on a matching row: t51 'Operating revenues'
+CEG,2023,total_assets,PIPELINE_CORRECT,50758000000,Located in own 10-K on a matching row: t83 'Total assets(a)'
+CEG,2023,total_liabilities,PIPELINE_CORRECT,39472000000,Located in own 10-K on a matching row: t84 'Total liabilities(a)'
+DTE,2025,stockholders_equity,PIPELINE_CORRECT,12303000000,Located in own 10-K on a matching row: t60 'Total DTE Energy Company Equity'
+DTE,2024,stockholders_equity,PIPELINE_CORRECT,11699000000,Located in own 10-K on a matching row: t60 'Total DTE Energy Company Equity'
+DTE,2023,stockholders_equity,PIPELINE_CORRECT,11050000000,Located in own 10-K on a matching row: t60 'Total DTE Energy Company Equity'
+SYK,2025,revenue,PIPELINE_CORRECT,25116000000,Located in own 10-K on a matching row: t53 'Net sales'
+SYK,2025,cost_of_revenue,PIPELINE_CORRECT,9051000000,Located in own 10-K on a matching row: t53 'Cost of sales'
+SYK,2025,gross_profit,PIPELINE_CORRECT,16065000000,Located in own 10-K on a matching row: t53 'Gross profit'
+SYK,2025,operating_income,PIPELINE_CORRECT,4889000000,Located in own 10-K on a matching row: t53 'Operating income'
+SYK,2025,total_assets,PIPELINE_CORRECT,47844000000,Located in own 10-K on a matching row: t53 'Total assets'
+SYK,2025,total_liabilities,PIPELINE_CORRECT,25424000000,Located in own 10-K on a matching row: t108 'Total liabilities'
+SYK,2025,total_equity,PIPELINE_CORRECT,22420000000,Located in own 10-K on a matching row: t53 'Shareholders’ equity'
+SYK,2025,stockholders_equity,PIPELINE_CORRECT,22420000000,Located in own 10-K on a matching row: t53 'Shareholders’ equity'
+SYK,2025,cash,PIPELINE_CORRECT,4011000000,Located in own 10-K on a matching row: t108 'Cash and cash equivalents'
+SYK,2024,total_liabilities,PIPELINE_CORRECT,22337000000,Located in own 10-K on a matching row: t106 'Total liabilities'
+SYK,2024,total_equity,PIPELINE_CORRECT,20634000000,Located in own 10-K on a matching row: t55 'Shareholders’ equity'
+SYK,2024,stockholders_equity,PIPELINE_CORRECT,20634000000,Located in own 10-K on a matching row: t55 'Shareholders’ equity'
+SYK,2024,cash,PIPELINE_CORRECT,3652000000,Located in own 10-K on a matching row: t106 'Cash and cash equivalents'
+SYK,2023,total_liabilities,PIPELINE_CORRECT,21319000000,Located in own 10-K on a matching row: t99 'Total liabilities'
+SYK,2023,total_equity,PIPELINE_CORRECT,18593000000,Located in own 10-K on a matching row: t48 'Shareholders’ equity'
+SYK,2023,stockholders_equity,PIPELINE_CORRECT,18593000000,Located in own 10-K on a matching row: t48 'Shareholders’ equity'
+SYK,2023,cash,PIPELINE_CORRECT,2971000000,Located in own 10-K on a matching row: t99 'Cash and cash equivalents'
+NSC,2025,revenue,PIPELINE_CORRECT,12180000000,Located in own 10-K on a matching row: t12 'Railway operating revenues'
+NSC,2024,revenue,PIPELINE_CORRECT,12123000000,Located in own 10-K on a matching row: t12 'Railway operating revenues'
+NSC,2023,revenue,PIPELINE_CORRECT,12156000000,Located in own 10-K on a matching row: t27 'Railway operating revenues'
+UHS,2025,stockholders_equity,PIPELINE_CORRECT,7275792000,"Located in own 10-K on a matching row: t53 'Universal Health Services, Inc. common stockholders’ equity'"
+UHS,2024,stockholders_equity,PIPELINE_CORRECT,6666207000,"Located in own 10-K on a matching row: t55 'Universal Health Services, Inc. common stockholders’ equity'"
+UHS,2023,stockholders_equity,PIPELINE_CORRECT,6149001000,"Located in own 10-K on a matching row: t56 'Universal Health Services, Inc. common stockholders’ equity'"
+ABT,2025,cost_of_revenue,PIPELINE_CORRECT,19319000000,"Located in own 10-K on a matching row: t21 'Cost of products sold, excluding amortization of intangible '"
+ABT,2025,operating_income,PIPELINE_CORRECT,8053000000,Located in own 10-K on a matching row: t21 'Operating Earnings'
+DPZ,2025,total_equity,PIPELINE_CORRECT,-3901142000,Located in own 10-K on a matching row: t17 'Total stockholders’ deficit'
+DPZ,2025,stockholders_equity,PIPELINE_CORRECT,-3901142000,Located in own 10-K on a matching row: t17 'Total stockholders’ deficit'
+DPZ,2024,total_equity,PIPELINE_CORRECT,-3962291000,Located in own 10-K on a matching row: t18 'Total stockholders’ deficit'
+DPZ,2024,stockholders_equity,PIPELINE_CORRECT,-3962291000,Located in own 10-K on a matching row: t18 'Total stockholders’ deficit'
+DPZ,2023,total_assets,PIPELINE_CORRECT,1674899000,Located in own 10-K on a matching row: t18 'Total assets'
+DPZ,2023,total_liabilities,PIPELINE_CORRECT,5745266000,Located in own 10-K on a matching row: t18 'Total liabilities'
+DPZ,2023,total_equity,PIPELINE_CORRECT,-4070367000,Located in own 10-K on a matching row: t18 'Total stockholders’ deficit'
+DPZ,2023,stockholders_equity,PIPELINE_CORRECT,-4070367000,Located in own 10-K on a matching row: t18 'Total stockholders’ deficit'
+DPZ,2023,cash,PIPELINE_CORRECT,114098000,Located in own 10-K on a matching row: t18 'Cash and cash equivalents'
+DD,2025,net_income,PIPELINE_CORRECT,-779000000,Located in own 10-K on a matching row: t44 'Net loss'
+DD,2025,total_assets,PIPELINE_CORRECT,21575000000,Located in own 10-K on a matching row: t40 'Total Assets'
+DD,2025,total_liabilities,PIPELINE_CORRECT,7472000000,Located in own 10-K on a matching row: t40 'Total Liabilities'
+DD,2025,total_equity,PIPELINE_CORRECT,14103000000,Located in own 10-K on a matching row: t40 'Total equity'
+DD,2025,stockholders_equity,PIPELINE_CORRECT,13919000000,Located in own 10-K on a matching row: t40 'Total DuPont stockholders' equity'
+DD,2025,cash,PIPELINE_CORRECT,715000000,Located in own 10-K on a matching row: t17 'Cash and cash equivalents'
+CSGP,2025,stockholders_equity,PIPELINE_CORRECT,8334000000,Located in own 10-K on a matching row: t31 'Stockholders' equity attributable to CoStar Group'
+ABT,2024,cost_of_revenue,PIPELINE_CORRECT,18706000000,"Located in own 10-K on a matching row: t21 'Cost of products sold, excluding amortization of intangible '"
+CAH,2026,operating_income,PIPELINE_CORRECT,2613000000,Located in own 10-K on a matching row: t21 'GAAP operating earnings'
+CAH,2026,total_equity,PIPELINE_CORRECT,-2724000000,Located in own 10-K on a matching row: t174 'Total shareholders’ deficit'
+CAH,2026,stockholders_equity,PIPELINE_CORRECT,-2883000000,"Located in own 10-K on a matching row: t174 'Total Cardinal Health, Inc. shareholders' deficit'"
+CAH,2025,operating_income,PIPELINE_CORRECT,2275000000,Located in own 10-K on a matching row: t21 'GAAP operating earnings'
+CAH,2025,total_equity,PIPELINE_CORRECT,-2634000000,Located in own 10-K on a matching row: t176 'Total shareholders’ deficit'
+CAH,2025,stockholders_equity,PIPELINE_CORRECT,-2781000000,"Located in own 10-K on a matching row: t176 'Total Cardinal Health, Inc. shareholders' deficit'"
+CAH,2024,operating_income,PIPELINE_CORRECT,1243000000,Located in own 10-K on a matching row: t20 'GAAP operating earnings/(loss)'
+CAH,2024,net_income,PIPELINE_CORRECT,852000000,"Located in own 10-K on a matching row: t181 'Net earnings/(loss) attributable to Cardinal Health, Inc.'"
+CAH,2024,total_equity,PIPELINE_CORRECT,-3212000000,Located in own 10-K on a matching row: t187 'Total shareholders’ deficit'
+CAH,2024,stockholders_equity,PIPELINE_CORRECT,-3213000000,"Located in own 10-K on a matching row: t187 'Total Cardinal Health, Inc. shareholders' deficit'"
+ABT,2024,operating_income,PIPELINE_CORRECT,6825000000,Located in own 10-K on a matching row: t21 'Operating Earnings'
+BBY,2026,cost_of_revenue,PIPELINE_CORRECT,32318000000,Located in own 10-K on a matching row: t29 'Cost of sales'
+BBY,2026,total_equity,PIPELINE_CORRECT,2964000000,Located in own 10-K on a matching row: t28 'Total equity'
+BBY,2026,stockholders_equity,PIPELINE_CORRECT,2964000000,Located in own 10-K on a matching row: t28 'Total equity'
+BBY,2025,cost_of_revenue,PIPELINE_CORRECT,32143000000,Located in own 10-K on a matching row: t27 'Cost of sales'
+BBY,2025,total_equity,PIPELINE_CORRECT,2808000000,Located in own 10-K on a matching row: t26 'Total equity'
+BBY,2025,stockholders_equity,PIPELINE_CORRECT,2808000000,Located in own 10-K on a matching row: t26 'Total equity'
+BBY,2024,cost_of_revenue,PIPELINE_CORRECT,33849000000,Located in own 10-K on a matching row: t29 'Cost of sales'
+BBY,2024,total_equity,PIPELINE_CORRECT,3053000000,Located in own 10-K on a matching row: t28 'Total equity'
+BBY,2024,stockholders_equity,PIPELINE_CORRECT,3053000000,Located in own 10-K on a matching row: t28 'Total equity'
+PCAR,2025,cost_of_revenue,PIPELINE_CORRECT,22736700000,Located in own 10-K on a matching row: t31 'Cost of sales and revenues'
+PCAR,2024,cost_of_revenue,PIPELINE_CORRECT,26069600000,Located in own 10-K on a matching row: t30 'Cost of sales and revenues'
+PCAR,2023,cost_of_revenue,PIPELINE_CORRECT,26894200000,Located in own 10-K on a matching row: t31 'Cost of sales and revenues'
+ABT,2023,cost_of_revenue,PIPELINE_CORRECT,17975000000,"Located in own 10-K on a matching row: t21 'Cost of products sold, excluding amortization of intangible '"
+ABT,2023,operating_income,PIPELINE_CORRECT,6478000000,Located in own 10-K on a matching row: t21 'Operating Earnings'
+VLTO,2025,revenue,PIPELINE_CORRECT,5503000000,Located in own 10-K on a matching row: t8 'Sales'
+VLTO,2024,revenue,PIPELINE_CORRECT,5193000000,Located in own 10-K on a matching row: t8 'Sales'
+VLTO,2024,stockholders_equity,PIPELINE_CORRECT,2038000000,Located in own 10-K on a matching row: t19 'Total Veralto equity'
+VLTO,2023,revenue,PIPELINE_CORRECT,5021000000,Located in own 10-K on a matching row: t8 'Sales'
+VLTO,2023,stockholders_equity,PIPELINE_CORRECT,1383000000,Located in own 10-K on a matching row: t18 'Total Veralto equity'
+AWK,2025,revenue,PIPELINE_CORRECT,5121000000,Located in own 10-K on a matching row: t63 'Total operating revenues'
+AWK,2025,total_equity,PIPELINE_CORRECT,10837000000,Located in own 10-K on a matching row: t48 'Total common shareholders' equity'
+AWK,2024,revenue,PIPELINE_CORRECT,4653000000,Located in own 10-K on a matching row: t63 'Total operating revenues'
+AWK,2024,total_equity,PIPELINE_CORRECT,10332000000,Located in own 10-K on a matching row: t48 'Total common shareholders' equity'
+AWK,2023,revenue,PIPELINE_CORRECT,4217000000,Located in own 10-K on a matching row: t61 'Total operating revenues'
+AWK,2023,total_equity,PIPELINE_CORRECT,9797000000,Located in own 10-K on a matching row: t48 'Total common shareholders' equity'
+MO,2025,revenue,PIPELINE_CORRECT,23279000000,Located in own 10-K on a matching row: t11 'Net revenues'
+MO,2025,total_equity,PIPELINE_CORRECT,-3452000000,Located in own 10-K on a matching row: t27 'Total stockholders’ equity (deficit)'
+MO,2025,stockholders_equity,PIPELINE_CORRECT,-3502000000,Located in own 10-K on a matching row: t27 'Total stockholders’ equity (deficit) attributable to Altria'
+MO,2024,revenue,PIPELINE_CORRECT,24018000000,Located in own 10-K on a matching row: t11 'Net revenues'
+MO,2024,total_equity,PIPELINE_CORRECT,-2188000000,Located in own 10-K on a matching row: t26 'Total stockholders’ equity (deficit)'
+MO,2024,stockholders_equity,PIPELINE_CORRECT,-2238000000,Located in own 10-K on a matching row: t26 'Total stockholders’ equity (deficit) attributable to Altria'
+MO,2023,revenue,PIPELINE_CORRECT,24483000000,Located in own 10-K on a matching row: t10 'Net revenues'
+MO,2023,total_equity,PIPELINE_CORRECT,-3490000000,Located in own 10-K on a matching row: t26 'Total stockholders’ equity (deficit)'
+MO,2023,stockholders_equity,PIPELINE_CORRECT,-3540000000,Located in own 10-K on a matching row: t26 'Total stockholders’ equity (deficit) attributable to Altria'
+HD,2025,revenue,PIPELINE_CORRECT,164683000000,Located in own 10-K on a matching row: t45 'Net sales'
+HD,2025,cost_of_revenue,PIPELINE_CORRECT,109818000000,Located in own 10-K on a matching row: t61 'Cost of sales'
+HD,2025,gross_profit,PIPELINE_CORRECT,54865000000,Located in own 10-K on a matching row: t45 'Gross profit'
+HD,2025,operating_income,PIPELINE_CORRECT,20890000000,Located in own 10-K on a matching row: t45 'Operating income'
+HD,2025,net_income,PIPELINE_CORRECT,14156000000,Located in own 10-K on a matching row: t45 'Net earnings'
+HD,2025,total_assets,PIPELINE_CORRECT,105095000000,Located in own 10-K on a matching row: t59 'Total assets'
+HD,2025,total_liabilities,PIPELINE_CORRECT,92282000000,Located in own 10-K on a matching row: t59 'Total liabilities'
+HD,2025,total_equity,PIPELINE_CORRECT,12813000000,Located in own 10-K on a matching row: t59 'Total stockholders’ equity'
+HD,2025,stockholders_equity,PIPELINE_CORRECT,12813000000,Located in own 10-K on a matching row: t59 'Total stockholders’ equity'
+HD,2025,cash,PIPELINE_CORRECT,1389000000,Located in own 10-K on a matching row: t59 'Cash and cash equivalents'
+HD,2024,revenue,PIPELINE_CORRECT,159514000000,Located in own 10-K on a matching row: t46 'Net sales'
+HD,2024,cost_of_revenue,PIPELINE_CORRECT,106206000000,Located in own 10-K on a matching row: t62 'Cost of sales'
+HD,2024,gross_profit,PIPELINE_CORRECT,53308000000,Located in own 10-K on a matching row: t46 'Gross profit'
+HD,2024,operating_income,PIPELINE_CORRECT,21526000000,Located in own 10-K on a matching row: t46 'Operating income'
+HD,2024,net_income,PIPELINE_CORRECT,14806000000,Located in own 10-K on a matching row: t46 'Net earnings'
+HD,2024,total_assets,PIPELINE_CORRECT,96119000000,Located in own 10-K on a matching row: t60 'Total assets'
+HD,2024,total_liabilities,PIPELINE_CORRECT,89479000000,Located in own 10-K on a matching row: t60 'Total liabilities'
+HD,2024,total_equity,PIPELINE_CORRECT,6640000000,Located in own 10-K on a matching row: t60 'Total stockholders’ equity'
+HD,2024,stockholders_equity,PIPELINE_CORRECT,6640000000,Located in own 10-K on a matching row: t60 'Total stockholders’ equity'
+HD,2024,cash,PIPELINE_CORRECT,1659000000,Located in own 10-K on a matching row: t60 'Cash and cash equivalents'
+HD,2023,revenue,PIPELINE_CORRECT,152669000000,Located in own 10-K on a matching row: t45 'Net sales'
+HD,2023,cost_of_revenue,PIPELINE_CORRECT,101709000000,Located in own 10-K on a matching row: t61 'Cost of sales'
+HD,2023,gross_profit,PIPELINE_CORRECT,50960000000,Located in own 10-K on a matching row: t45 'Gross profit'
+HD,2023,operating_income,PIPELINE_CORRECT,21689000000,Located in own 10-K on a matching row: t45 'Operating income'
+HD,2023,net_income,PIPELINE_CORRECT,15143000000,Located in own 10-K on a matching row: t45 'Net earnings'
+HD,2023,total_assets,PIPELINE_CORRECT,76530000000,Located in own 10-K on a matching row: t59 'Total assets'
+HD,2023,total_liabilities,PIPELINE_CORRECT,75486000000,Located in own 10-K on a matching row: t59 'Total liabilities'
+HD,2023,total_equity,PIPELINE_CORRECT,1044000000,Located in own 10-K on a matching row: t59 'Total stockholders’ equity'
+HD,2023,stockholders_equity,PIPELINE_CORRECT,1044000000,Located in own 10-K on a matching row: t59 'Total stockholders’ equity'
+HD,2023,cash,PIPELINE_CORRECT,3760000000,Located in own 10-K on a matching row: t59 'Cash and cash equivalents'
+AZO,2025,cost_of_revenue,PIPELINE_CORRECT,8972243000,"Located in own 10-K on a matching row: t20 'Cost of sales, including warehouse and delivery expenses'"
+AZO,2025,total_equity,PIPELINE_CORRECT,-3414313000,Located in own 10-K on a matching row: t20 'Stockholders’ deficit'
+AZO,2025,stockholders_equity,PIPELINE_CORRECT,-3414313000,Located in own 10-K on a matching row: t20 'Stockholders’ deficit'
+AZO,2024,cost_of_revenue,PIPELINE_CORRECT,8673216000,"Located in own 10-K on a matching row: t20 'Cost of sales, including warehouse and delivery expenses'"
+AZO,2024,total_equity,PIPELINE_CORRECT,-4749614000,Located in own 10-K on a matching row: t20 'Stockholders’ deficit'
+AZO,2024,stockholders_equity,PIPELINE_CORRECT,-4749614000,Located in own 10-K on a matching row: t20 'Stockholders’ deficit'
+AZO,2023,cost_of_revenue,PIPELINE_CORRECT,8386787000,"Located in own 10-K on a matching row: t24 'Cost of sales, including warehouse and delivery expenses'"
+AZO,2023,total_equity,PIPELINE_CORRECT,-4349894000,Located in own 10-K on a matching row: t24 'Stockholders’ deficit'
+AZO,2023,stockholders_equity,PIPELINE_CORRECT,-4349894000,Located in own 10-K on a matching row: t24 'Stockholders’ deficit'
+CVNA,2024,total_equity,PIPELINE_CORRECT,1375000000,Located in own 10-K on a matching row: t25 'Total stockholders' equity (deficit)'
+CVNA,2024,stockholders_equity,PIPELINE_CORRECT,1260000000,Located in own 10-K on a matching row: t25 'Total stockholders' equity attributable to Carvana Co.'
+CVNA,2023,cost_of_revenue,PIPELINE_CORRECT,9047000000,"Located in own 10-K on a matching row: t26 'Cost of sales, including $4, $22, and $65, respectively, to '"
+CVNA,2023,total_equity,PIPELINE_CORRECT,-384000000,Located in own 10-K on a matching row: t25 'Total stockholders' deficit'
+CVNA,2023,stockholders_equity,PIPELINE_CORRECT,243000000,Located in own 10-K on a matching row: t25 'Total stockholders' equity (deficit) attributable to Carvana'
+MAR,2025,revenue,PIPELINE_CORRECT,26186000000,Located in own 10-K on a matching row: t55 'Consolidated revenue'
+MAR,2024,revenue,PIPELINE_CORRECT,25100000000,Located in own 10-K on a matching row: t53 'Consolidated revenue'
+PRU,2025,stockholders_equity,PIPELINE_CORRECT,32438000000,"Located in own 10-K on a matching row: t98 'Total Prudential Financial, Inc. equity'"
+PRU,2024,stockholders_equity,PIPELINE_CORRECT,27872000000,"Located in own 10-K on a matching row: t108 'Total Prudential Financial, Inc. equity'"
+PRU,2023,stockholders_equity,PIPELINE_CORRECT,27820000000,"Located in own 10-K on a matching row: t108 'Total Prudential Financial, Inc. equity'"
+SWKS,2023,revenue,PIPELINE_CORRECT,4772400000,Located in own 10-K on a matching row: t13 'Net revenue'
+PM,2025,revenue,PIPELINE_CORRECT,40648000000,Located in own 10-K on a matching row: t17 'Net revenues'
+PM,2025,total_liabilities,PIPELINE_CORRECT,77213000000,Located in own 10-K on a matching row: t34 'Total liabilities'
+PM,2025,total_equity,PIPELINE_CORRECT,-8028000000,Located in own 10-K on a matching row: t34 'Total stockholders’ deficit'
+PM,2025,stockholders_equity,PIPELINE_CORRECT,-9994000000,Located in own 10-K on a matching row: t34 'Total PMI stockholders’ deficit'
+PM,2024,revenue,PIPELINE_CORRECT,37878000000,Located in own 10-K on a matching row: t17 'Net revenues'
+PM,2024,total_liabilities,PIPELINE_CORRECT,71654000000,Located in own 10-K on a matching row: t43 'Total liabilities'
+PM,2024,total_equity,PIPELINE_CORRECT,-9870000000,Located in own 10-K on a matching row: t43 'Total stockholders’ deficit'
+PM,2024,stockholders_equity,PIPELINE_CORRECT,-11750000000,Located in own 10-K on a matching row: t43 'Total PMI stockholders’ deficit'
+PM,2023,revenue,PIPELINE_CORRECT,35174000000,Located in own 10-K on a matching row: t17 'Net revenues'
+PM,2023,total_liabilities,PIPELINE_CORRECT,74750000000,Located in own 10-K on a matching row: t47 'Total liabilities'
+PM,2023,total_equity,PIPELINE_CORRECT,-9446000000,Located in own 10-K on a matching row: t47 'Total stockholders’ deficit'
+PM,2023,stockholders_equity,PIPELINE_CORRECT,-11225000000,Located in own 10-K on a matching row: t47 'Total PMI stockholders’ deficit'
+HBAN,2025,revenue,PIPELINE_CORRECT,1562000000,Located in own 10-K on a matching row: t98 'Net revenue from contracts with customers'
+HBAN,2024,revenue,PIPELINE_CORRECT,1468000000,Located in own 10-K on a matching row: t90 'Revenue from contracts with customers'
+HBAN,2023,revenue,PIPELINE_CORRECT,1400000000,Located in own 10-K on a matching row: t90 'Revenue from contracts with customers'
+CEG,2025,revenue,PIPELINE_CORRECT,25533000000,Located in own 10-K on a matching row: t47 'Operating revenues'
+CEG,2025,total_assets,PIPELINE_CORRECT,57249000000,Located in own 10-K on a matching row: t74 'Total assets(a)'
+CEG,2024,revenue,PIPELINE_CORRECT,23568000000,Located in own 10-K on a matching row: t46 'Operating revenues'
+CEG,2024,total_assets,PIPELINE_CORRECT,52926000000,Located in own 10-K on a matching row: t75 'Total assets(a)'
+NSC,2025,operating_income,PIPELINE_CORRECT,4356000000,Located in own 10-K on a matching row (label from the row above if split): t12 'income from railway operations'
+NSC,2024,operating_income,PIPELINE_CORRECT,4071000000,Located in own 10-K on a matching row (label from the row above if split): t12 'income from railway operations'
+NSC,2023,operating_income,PIPELINE_CORRECT,2851000000,Located in own 10-K on a matching row (label from the row above if split): t12 'income from railway operations'
+ABT,2025,total_equity,PIPELINE_CORRECT,52771000000,Located in own 10-K on a matching row (label from the row above if split): t25 'total shareholders' investment'
+ABT,2025,stockholders_equity,PIPELINE_CORRECT,52130000000,Located in own 10-K on a matching row (label from the row above if split): t25 'total abbott shareholders' investment'
+CSGP,2025,operating_income,PIPELINE_CORRECT,-72000000,Located in own 10-K on a matching row (label from the row above if split): t16 'income (loss) from operations'
+ABT,2024,total_equity,PIPELINE_CORRECT,47901000000,Located in own 10-K on a matching row (label from the row above if split): t25 'total shareholders' investment'
+ABT,2024,stockholders_equity,PIPELINE_CORRECT,47664000000,Located in own 10-K on a matching row (label from the row above if split): t25 'total abbott shareholders' investment'
+ABT,2023,total_equity,PIPELINE_CORRECT,38827000000,Located in own 10-K on a matching row (label from the row above if split): t25 'total shareholders' investment'
+ABT,2023,stockholders_equity,PIPELINE_CORRECT,38603000000,Located in own 10-K on a matching row (label from the row above if split): t25 'total abbott shareholders' investment'
+KEYS,2025,cost_of_revenue,PIPELINE_CORRECT,2038000000,Located in own 10-K on a matching row (label from the row above if split): t20 'total costs'
+KEYS,2024,cost_of_revenue,PIPELINE_CORRECT,1846000000,Located in own 10-K on a matching row (label from the row above if split): t20 'total costs'
+KEYS,2023,cost_of_revenue,PIPELINE_CORRECT,1932000000,Located in own 10-K on a matching row (label from the row above if split): t20 'total costs'
+AES,2025,gross_profit,PIPELINE_CORRECT,2211000000,Located in own 10-K on a matching row (label from the row above if split): t104 'total operating margin'
+AES,2024,gross_profit,PIPELINE_CORRECT,2314000000,Located in own 10-K on a matching row (label from the row above if split): t109 'total operating margin'
+AES,2023,gross_profit,PIPELINE_CORRECT,2504000000,Located in own 10-K on a matching row (label from the row above if split): t106 'total operating margin'
+COIN,2023,operating_income,PIPELINE_CORRECT,-161662000,Located in own 10-K on a matching row (label from the row above if split): t11 'operating (loss) income'
+CRWD,2026,operating_income,PIPELINE_CORRECT,-293292000,Located in own 10-K on a matching row (label from the row above if split): t11 'loss from operations'
+CRWD,2025,operating_income,PIPELINE_CORRECT,-120430000,Located in own 10-K on a matching row (label from the row above if split): t11 'loss from operations'
+CRWD,2024,operating_income,PIPELINE_CORRECT,-1995000,Located in own 10-K on a matching row (label from the row above if split): t11 'loss from operations'
+MNST,2025,total_liabilities,PIPELINE_CORRECT,1734837000,Derived value; inputs printed in own 10-K: total t166 'total liabilities and stockholders' equity' - equity t166 'total stockholders' equity'
+MNST,2024,total_liabilities,PIPELINE_CORRECT,1761371000,Derived value; inputs printed in own 10-K: total t227 'total liabilities and stockholders' equity' - equity t227 'total stockholders' equity'
+MNST,2023,total_liabilities,PIPELINE_CORRECT,1457778000,Derived value; inputs printed in own 10-K: total t244 'total liabilities and stockholders' equity' - equity t244 'total stockholders' equity'
+DTE,2025,total_liabilities,PIPELINE_CORRECT,41758000000,Derived value; inputs printed in own 10-K: total t60 'total liabilities and equity' - equity t60 'total equity'
+DTE,2024,total_liabilities,PIPELINE_CORRECT,37142000000,Derived value; inputs printed in own 10-K: total t60 'total liabilities and equity' - equity t60 'total equity'
+DTE,2023,total_liabilities,PIPELINE_CORRECT,33700000000,Derived value; inputs printed in own 10-K: total t60 'total liabilities and equity' - equity t60 'total equity'
+BBY,2026,total_liabilities,PIPELINE_CORRECT,11706000000,Derived value; inputs printed in own 10-K: total t28 'total liabilities and equity' - equity t28 'total equity'
+BBY,2025,total_liabilities,PIPELINE_CORRECT,11974000000,Derived value; inputs printed in own 10-K: total t26 'total liabilities and equity' - equity t26 'total equity'
+BBY,2024,total_liabilities,PIPELINE_CORRECT,11914000000,Derived value; inputs printed in own 10-K: total t28 'total liabilities and equity' - equity t28 'total equity'
+VLTO,2025,total_liabilities,PIPELINE_CORRECT,4587000000,Derived value; inputs printed in own 10-K: total t18 'total liabilities and stockholders' equity' - equity t18 'total stockholders' equity'
+VLTO,2024,total_liabilities,PIPELINE_CORRECT,4361000000,Derived value; inputs printed in own 10-K: total t19 'total liabilities and equity' - equity t19 'total equity'
+VLTO,2023,total_liabilities,PIPELINE_CORRECT,4304000000,Derived value; inputs printed in own 10-K: total t18 'total liabilities and equity' - equity t18 'total equity'
+AZO,2025,total_liabilities,PIPELINE_CORRECT,22769637000,Derived value; inputs printed in own 10-K: total t46 'total liabilities and stockholders' deficit' - equity t20 'stockholders' deficit'
+AZO,2024,total_liabilities,PIPELINE_CORRECT,21926152000,Derived value; inputs printed in own 10-K: total t47 'total liabilities and stockholders' deficit' - equity t20 'stockholders' deficit'
+AZO,2023,total_liabilities,PIPELINE_CORRECT,20335772000,Derived value; inputs printed in own 10-K: total t56 'total liabilities and stockholders' deficit' - equity t24 'stockholders' deficit'
+NWS,2026,total_liabilities,PIPELINE_CORRECT,6308000000,Derived value; inputs printed in own 10-K: total t37 'total liabilities and equity' - equity t37 'total equity'
+NWS,2025,total_liabilities,PIPELINE_CORRECT,6115000000,Derived value; inputs printed in own 10-K: total t38 'total liabilities and equity' - equity t38 'total equity'
+NWS,2024,total_liabilities,PIPELINE_CORRECT,7673000000,Derived value; inputs printed in own 10-K: total t40 'total liabilities and equity' - equity t40 'total equity'
+DTE,2025,revenue,PIPELINE_CORRECT,15814000000,Own 10-K: printed as t57 (unlabeled total row)
+DTE,2024,revenue,PIPELINE_CORRECT,12457000000,Own 10-K: printed as t57 (unlabeled total row)
+DTE,2023,revenue,PIPELINE_CORRECT,12745000000,Own 10-K: printed as t57 (unlabeled total row)
+UHS,2025,total_liabilities,PIPELINE_CORRECT,8118185000,"Own 10-K: derived: printed L&E total 15,527.6M at t53 'Total Assets'; printed equity 7,338.8M at t53 'Total Equity'"
+UHS,2024,total_liabilities,PIPELINE_CORRECT,7706933000,"Own 10-K: derived: printed L&E total 14,469.7M at t55 'Total Assets'; printed equity 6,749.5M at t55 'Total Equity'"
+UHS,2023,total_liabilities,PIPELINE_CORRECT,7765696000,"Own 10-K: derived: printed L&E total 13,967.6M at t56 'Total Assets'; printed equity 6,196.7M at t56 'Total Equity'"
+ABT,2025,total_liabilities,PIPELINE_CORRECT,33942000000,"Own 10-K: derived: printed L&E total 86,713.0M at t24 (unlabeled total row); printed equity 52,771.0M at t25 'Total Shareholders’ Investment'"
+ABT,2024,total_liabilities,PIPELINE_CORRECT,33513000000,"Own 10-K: derived: printed L&E total 81,414.0M at t24 (unlabeled total row); printed equity 47,901.0M at t25 'Total Shareholders’ Investment'"
+PCAR,2025,total_assets,PIPELINE_CORRECT,44336200000,Own 10-K: printed as t33 (unlabeled total row)
+PCAR,2025,total_liabilities,PIPELINE_CORRECT,25072200000,"Own 10-K: derived: printed L&E total 44,336.2M at t33 (unlabeled total row); printed equity 19,264.0M at t34 ""Total Stockholders' Equity"""
+PCAR,2024,total_assets,PIPELINE_CORRECT,43418900000,Own 10-K: printed as t32 (unlabeled total row)
+PCAR,2024,total_liabilities,PIPELINE_CORRECT,25912000000,"Own 10-K: derived: printed L&E total 43,418.9M at t32 (unlabeled total row); printed equity 17,506.9M at t33 ""Total Stockholders' Equity"""
+PCAR,2023,total_assets,PIPELINE_CORRECT,40823400000,Own 10-K: printed as t33 (unlabeled total row)
+PCAR,2023,total_liabilities,PIPELINE_CORRECT,24944600000,"Own 10-K: derived: printed L&E total 40,823.4M at t33 (unlabeled total row); printed equity 15,878.8M at t34 'Total Stockholders’ Equity'"
+ABT,2023,total_liabilities,PIPELINE_CORRECT,34387000000,"Own 10-K: derived: printed L&E total 73,214.0M at t24 (unlabeled total row); printed equity 38,827.0M at t25 'Total Shareholders’ Investment'"
+AWK,2025,total_liabilities,PIPELINE_CORRECT,24605000000,"Own 10-K: derived: printed L&E total 35,442.0M at t47 'Total assets'; printed equity 10,837.0M at t48 ""Total common shareholders' equity"""
+AWK,2024,total_liabilities,PIPELINE_CORRECT,22498000000,"Own 10-K: derived: printed L&E total 32,830.0M at t18 'Total assets'; printed equity 10,332.0M at t48 ""Total common shareholders' equity"""
+AWK,2023,total_liabilities,PIPELINE_CORRECT,20501000000,"Own 10-K: derived: printed L&E total 30,298.0M at t18 'Total assets'; printed equity 9,797.0M at t48 ""Total common shareholders' equity"""
+MRSH,2025,total_assets,PIPELINE_CORRECT,58710000000,Own 10-K: printed as t25 (unlabeled total row)
+MRSH,2025,total_liabilities,PIPELINE_CORRECT,43395000000,"Own 10-K: derived: printed L&E total 58,710.0M at t25 (unlabeled total row); printed equity 15,315.0M at t25 'Total equity'"
+MRSH,2024,total_assets,PIPELINE_CORRECT,56481000000,Own 10-K: printed as t24 (unlabeled total row)
+MRSH,2024,total_liabilities,PIPELINE_CORRECT,42946000000,"Own 10-K: derived: printed L&E total 56,481.0M at t24 (unlabeled total row); printed equity 13,535.0M at t24 'Total equity'"
+MRSH,2023,total_assets,PIPELINE_CORRECT,48030000000,Own 10-K: printed as t25 (unlabeled total row)
+MRSH,2023,total_liabilities,PIPELINE_CORRECT,35660000000,"Own 10-K: derived: printed L&E total 48,030.0M at t25 (unlabeled total row); printed equity 12,370.0M at t25 'Total equity'"
+AES,2025,total_liabilities,PIPELINE_CORRECT,39839000000,"Own 10-K: derived: printed L&E total 51,768.0M at t161 'TOTAL ASSETS'; printed equity 9,105.0M at t161 'Total equity'"
+AES,2024,total_liabilities,PIPELINE_CORRECT,38764000000,"Own 10-K: derived: printed L&E total 47,406.0M at t162 'TOTAL ASSETS'; printed equity 7,704.0M at t162 'Total equity'"
+AES,2023,total_liabilities,PIPELINE_CORRECT,37350000000,"Own 10-K: derived: printed L&E total 44,799.0M at t162 'TOTAL ASSETS'; printed equity 5,985.0M at t162 'Total equity'"
+MAR,2025,total_assets,PIPELINE_CORRECT,27540000000,Own 10-K: printed as t27 (unlabeled total row)
+MAR,2025,total_liabilities,PIPELINE_CORRECT,31311000000,"Own 10-K: derived: printed L&E total 27,540.0M at t27 (unlabeled total row); printed equity -3,771.0M at t27 (unlabeled total row)"
+MAR,2025,total_equity,PIPELINE_CORRECT,-3771000000,Own 10-K: printed at t27 (unlabeled total row)
+MAR,2025,stockholders_equity,PIPELINE_CORRECT,-3771000000,Own 10-K: printed at t27 (unlabeled total row)
+MAR,2024,total_assets,PIPELINE_CORRECT,26182000000,Own 10-K: printed as t27 (unlabeled total row)
+MAR,2024,total_liabilities,PIPELINE_CORRECT,29174000000,"Own 10-K: derived: printed L&E total 26,182.0M at t27 (unlabeled total row); printed equity -2,992.0M at t27 (unlabeled total row)"
+MAR,2024,total_equity,PIPELINE_CORRECT,-2992000000,Own 10-K: printed at t27 (unlabeled total row)
+MAR,2024,stockholders_equity,PIPELINE_CORRECT,-2992000000,Own 10-K: printed at t27 (unlabeled total row)
+MAR,2023,total_assets,PIPELINE_CORRECT,25674000000,Own 10-K: printed as t27 (unlabeled total row)
+MAR,2023,total_liabilities,PIPELINE_CORRECT,26356000000,"Own 10-K: derived: printed L&E total 25,674.0M at t27 (unlabeled total row); printed equity -682.0M at t27 (unlabeled total row)"
+MAR,2023,total_equity,PIPELINE_CORRECT,-682000000,Own 10-K: printed at t27 (unlabeled total row)
+MAR,2023,stockholders_equity,PIPELINE_CORRECT,-682000000,Own 10-K: printed at t27 (unlabeled total row)
+CVNA,2023,operating_income,PIPELINE_CORRECT,-80000000,From a later filing (own FY2023 10-K has no operating-income fact); the FY2024 10-K income statement prints 'Operating income (loss)' (80) for 2023.
+REG,2025,operating_income,PIPELINE_ERROR,0,"Wrong concept: Regency tags property NOI (net operating income, printed as 'NOI') as OperatingIncomeLoss; its income statement has no operating-income line, so the correct answer is 'not reported'."
+REG,2024,operating_income,PIPELINE_ERROR,0,"Wrong concept: Regency tags property NOI (net operating income, printed as 'NOI') as OperatingIncomeLoss; its income statement has no operating-income line, so the correct answer is 'not reported'."
+REG,2023,operating_income,PIPELINE_ERROR,0,"Wrong concept: Regency tags property NOI (net operating income, printed as 'NOI') as OperatingIncomeLoss; its income statement has no operating-income line, so the correct answer is 'not reported'."
+AMZN,2025,total_liabilities,PIPELINE_CORRECT,406977000000,Derived value; inputs printed in own 10-K: total liabilities & equity (= 'Total assets') and total equity on the balance sheet
+AMZN,2024,total_liabilities,PIPELINE_CORRECT,338924000000,Derived value; inputs printed in own 10-K: total liabilities & equity (= 'Total assets') and total equity on the balance sheet
+WMT,2026,total_liabilities,PIPELINE_CORRECT,178488000000,Derived value; inputs printed in own 10-K: total liabilities & equity (= 'Total assets') and total equity on the balance sheet
+WMT,2025,total_liabilities,PIPELINE_CORRECT,163131000000,Derived value; inputs printed in own 10-K: total liabilities & equity (= 'Total assets') and total equity on the balance sheet
+WMT,2024,total_liabilities,PIPELINE_CORRECT,161828000000,Derived value; inputs printed in own 10-K: total liabilities & equity (= 'Total assets') and total equity on the balance sheet
+JNJ,2024,cash,PIPELINE_CORRECT,24105000000,Balance-sheet line 'Cash and cash equivalents (Notes 1 and 2)'

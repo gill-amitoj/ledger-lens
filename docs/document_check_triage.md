@@ -123,3 +123,15 @@ liabilities (mezzanine equity subtracted). Bunge's 3 still appear as disagreemen
 parser still reads an investee note; the adjudication file records the confirmed correct value,
 which the pipeline now outputs. These numbers are measured on the same data the fixes were
 designed on; a fresh sample of companies would be the real test.
+
+## Full verification of every selected value (2026-10-01)
+
+Every SELECTED value now has a verdict (`python -m src.sample_accuracy`):
+- Random 40 companies: 1,035 of 1,035 verified; 4 incorrect (CoStar FY2023 cash; Regency Centers
+  operating income FY2023-25, which is really NOI tagged as OperatingIncomeLoss).
+- Original 10: 265 of 265 verified; 0 incorrect after the mezzanine fix (Walmart's derived
+  liabilities were ~$293M too high before it; they had never been compared by the parser).
+- The 243 + 6 values the parser couldn't locate were found in the own 10-K: on rows with
+  unusual labels (Abbott "Shareholders' Investment", Keysight "Total costs", AES "Operating
+  margin"), on unlabeled total rows (Marriott, MRSH, PACCAR total assets; DTE revenue), or, for
+  derived values, via the printed totals they're computed from.
