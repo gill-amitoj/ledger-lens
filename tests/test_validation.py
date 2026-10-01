@@ -91,7 +91,7 @@ def test_badco_planted_errors_are_caught():
     facts = json.loads((FIXTURES / "badco_companyfacts.json").read_text())
     submissions = json.loads((FIXTURES / "badco_submissions.json").read_text())
     filing = companies.list_10k_filings(submissions, facts)[0]
-    year = pipeline.select_year(facts, filing, pipeline.load_yaml("metrics.yaml"), "standard", {})
+    year, _helpers = pipeline.select_year(facts, filing, pipeline.load_yaml("metrics.yaml"), "standard", {})
 
     values = {m: r["value"] for m, r in year.items() if r["status"] == "SELECTED"}
     derived = {m for m, r in year.items() if r["is_derived"]}
@@ -107,3 +107,20 @@ def test_badco_planted_errors_are_caught():
                  "cost_of_revenue_not_negative", "total_liabilities_not_negative",
                  "core_metrics_present"]:
         assert results[name] is True, name
+
+
+def test_balance_sheet_includes_mezzanine_equity():
+    # Like Prudential: assets 100 = liabilities 80 + mezzanine 5 + equity 15.
+    values = {"total_assets": 100, "total_liabilities": 80, "total_equity": 15, "mezzanine_equity": 5}
+    result = check_balance_sheet(values)
+    assert result["passed"] is True
+    assert "mezzanine" in result["message"]
+
+
+def test_gross_profit_with_other_cost_line():
+    # Like Altria: revenue 100 - cost of sales 30 - excise taxes 20 = gross profit 50.
+    values = {"revenue": 100, "cost_of_revenue": 30, "gross_profit": 50, "other_cost_of_revenue": 20}
+    from src.validation import check_gross_profit
+    result = check_gross_profit(values)
+    assert result["passed"] is True
+    assert "other cost of revenue" in result["message"]

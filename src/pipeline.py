@@ -26,7 +26,7 @@ from src import db
 from src import derivations
 from src import sec_client
 from src.candidates import list_candidates
-from src.selection import SELECTED, not_applicable, select
+from src.selection import MISSING, SELECTED, not_applicable, select, select_from_later_filing
 from src.validation import run_all_checks
 
 logger = logging.getLogger(__name__)
@@ -58,7 +58,19 @@ def select_year(facts, filing, metrics, kind, candidates_by_key):
         helpers[helper_name] = select(candidates, config["tags"])
 
     derivations.apply_derivations(year, helpers)
-    return year
+
+    # Last resort, after derivations: a later 10-K's value for this period.
+    for metric_name, config in metrics.items():
+        if year[metric_name]["status"] == MISSING:
+            fallback = select_from_later_filing(candidates_by_key[(fy, metric_name)], config["tags"])
+            if fallback["status"] == SELECTED:
+                year[metric_name] = fallback
+
+    if "fy_label_original" in filing:
+        for result in year.values():
+            result["selection_reason"] += (f"; FY label corrected: the company tagged this 10-K as "
+                                           f"{filing['fy_label_original']}, relabeled by period-end year")
+    return year, helpers
 
 
 def run_company(ticker, n_years=3, refresh=False):
@@ -86,9 +98,12 @@ def run_company(ticker, n_years=3, refresh=False):
     validations = []
     candidates_by_key = {}
     for filing in filings:
-        year = select_year(facts, filing, metrics, kind, candidates_by_key)
+        year, helpers = select_year(facts, filing, metrics, kind, candidates_by_key)
 
         values = {m: r["value"] for m, r in year.items() if r["status"] == SELECTED}
+        values["mezzanine_equity"] = derivations.mezzanine_value(helpers)
+        if helpers["other_cost_of_revenue"]["status"] == SELECTED:
+            values["other_cost_of_revenue"] = helpers["other_cost_of_revenue"]["value"]
         derived_metrics = {m for m, r in year.items() if r["is_derived"]}
         checks = run_all_checks(values, derived_metrics)
         for check in checks:

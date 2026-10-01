@@ -25,6 +25,9 @@ PENALTIES = {
     "derived": Decimal("0.2"),               # computed from other values, not reported directly
     "fallback_tag": Decimal("0.1"),          # a substitute tag (metrics.yaml fallback_tags)
     "other_tag_disagrees": Decimal("0.1"),   # a lower-priority tag reports a different value
+    # Added 2026-10-01 with the fixes for the 50-company findings (after seeing results; disclosed):
+    "precision_corrected": Decimal("0.1"),   # own 10-K fact was rounded; precise value from other filings
+    "from_later_filing": Decimal("0.1"),     # own 10-K lacked the fact; value from a later 10-K
 }
 REVIEW_THRESHOLD = Decimal("0.8")  # APPROVE if confidence >= this; else REVIEW (plus every AMBIGUOUS)
 
@@ -50,6 +53,10 @@ def score(result, fallback_tags, failed_checks):
         reasons.append("fallback_tag")
     if result.get("other_tag_disagrees"):
         reasons.append("other_tag_disagrees")
+    if result.get("precision_corrected"):
+        reasons.append("precision_corrected")
+    if result.get("from_later_filing"):
+        reasons.append("from_later_filing")
 
     confidence = max(Decimal("0.0"), Decimal("1.0") - sum((PENALTIES[r] for r in reasons), Decimal(0)))
     return confidence, reasons

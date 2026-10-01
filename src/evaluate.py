@@ -32,6 +32,9 @@ ROOT = Path(__file__).resolve().parent.parent
 GROUND_TRUTH_PATH = ROOT / "data" / "ground_truth.csv"
 DOCUMENT_CHECK_PATH = ROOT / "data" / "document_check.csv"
 CSV_BY_SOURCE = {"human": GROUND_TRUTH_PATH, "machine": DOCUMENT_CHECK_PATH}
+# Disagreements between the pipeline and the machine-read check, resolved against the filing
+# (see docs/document_check_triage.md). Each row records the value confirmed on the statement.
+ADJUDICATION_PATH = ROOT / "data" / "document_check_adjudication.csv"
 SOURCE_TITLE = {"human": "HUMAN-LABELED ground truth",
                 "machine": "MACHINE-READ cross-check (printed 10-K statements; not ground truth)"}
 
@@ -216,6 +219,67 @@ def evaluate_row(gt, fv, candidates):
     return result
 
 
+# ---------- adjudicated accuracy ----------
+
+def wilson_interval(successes, n, z=1.96):
+    """95% Wilson confidence interval for a proportion (works at 0% and 100%, unlike
+    the simple 'p +/- 1.96 * standard error'). Returns (low, high), or None if n = 0.
+
+    Only meaningful for a RANDOM sample of INDEPENDENT values checked against ground truth.
+    The machine-read check is none of these, so evaluate.py does not report it there;
+    kept for a future random hand-labeled sample."""
+    if n == 0:
+        return None
+    p = successes / n
+    denominator = 1 + z * z / n
+    center = (p + z * z / (2 * n)) / denominator
+    half_width = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator
+    return max(0.0, center - half_width), min(1.0, center + half_width)
+
+
+def load_adjudications(path=ADJUDICATION_PATH):
+    """{(ticker, fiscal_year, metric): row} from the adjudication CSV (empty if no file)."""
+    path = Path(path)
+    if not path.exists():
+        return {}
+    with open(path, newline="") as f:
+        return {(r["ticker"], int(r["fiscal_year"]), r["metric"]): r for r in csv.DictReader(f)}
+
+
+def adjudicated_accuracy(rows, adjudications):
+    """Accuracy on SELECTED values after resolving disagreements against the filing.
+
+    A value counts as correct if the checker agreed, or if an adjudication says
+    PIPELINE_CORRECT AND the pipeline's value still equals the confirmed value (so a
+    verdict stops counting automatically if the pipeline changes). PIPELINE_ERROR
+    verdicts are confirmed errors, unless the pipeline now outputs the confirmed correct
+    value (the error was fixed).
+    Returns (correct, total, errors, fixed, unresolved, stale) - the last four are key lists.
+    """
+    selected = [r for r in rows if r["gt_status"] == "VALUE" and r["pipeline_status"] == "SELECTED"]
+    correct, errors, fixed, unresolved, stale = 0, [], [], [], []
+    for r in selected:
+        if r["is_correct"]:
+            correct += 1
+            continue
+        key = (r["ticker"], r["fiscal_year"], r["metric"])
+        verdict = adjudications.get(key)
+        if verdict is None:
+            unresolved.append(key)
+        elif verdict["verdict"] == "PIPELINE_ERROR":
+            if Decimal(verdict["confirmed_value"]) == Decimal(r["pipeline_value"]):
+                correct += 1          # the error was found, then fixed: pipeline now gives the right value
+                fixed.append(key)
+            else:
+                errors.append(key)
+        elif Decimal(verdict["confirmed_value"]) == Decimal(r["pipeline_value"]):
+            correct += 1
+        else:
+            stale.append(key)
+            unresolved.append(key)
+    return correct, len(selected), errors, fixed, unresolved, stale
+
+
 # ---------- precision vs coverage ----------
 
 THRESHOLDS = [Decimal(t) / 100 for t in range(50, 100, 5)]  # 0.50, 0.55, ... 0.95
@@ -364,6 +428,23 @@ def print_report(rows, unlabeled, source="human"):
           + (f" = {selected['is_correct'].mean():.1%}" if len(selected) else ""))
     print(f"Coverage (value exists)     : {len(selected)}/{len(has_value)}"
           + (f" = {len(selected) / len(has_value):.1%}" if len(has_value) else ""))
+    if source == "machine" and len(selected):
+        correct, total, errors, fixed, unresolved, stale = adjudicated_accuracy(rows, load_adjudications())
+        n_filings = len({(r["ticker"], r["fiscal_year"]) for r in rows})
+        print(f"Adjudicated accuracy        : {correct}/{total} = {correct / total:.1%}"
+              f"  (disagreements resolved against the filing, see {ADJUDICATION_PATH.name})")
+        name = lambda keys: ", ".join(f"{t} FY{y} {m}" for t, y, m in keys)
+        if errors:
+            print(f"  Confirmed pipeline errors ({len(errors)}): {name(errors)}")
+        if fixed:
+            print(f"  Pipeline errors found earlier and since FIXED ({len(fixed)}): {name(fixed)}")
+        if unresolved:
+            print(f"  Not yet adjudicated ({len(unresolved)}): {name(unresolved)}")
+        if stale:
+            print(f"  STALE adjudications (pipeline value changed since): {name(stale)}")
+        print("  Caveats: agreements are two readings of the same filing (not ground truth); the values")
+        print(f"  are the ones the parser could locate, not a random sample, and cluster in {n_filings} filings,")
+        print("  so no confidence interval is reported.")
     no_value = df[df["gt_status"] != "VALUE"]
     if len(no_value):
         print(f"Correct 'no value' status   : {no_value['is_correct'].sum()}/{len(no_value)}")

@@ -13,3 +13,47 @@ companies:
                  # company (CIK 2115436) that has no 10-Ks yet. See decisions.md.
   - ticker: CAT
   - ticker: KO
+
+  # Expansion 2026-10-01: 40 companies drawn at random from the S&P 500 snapshot
+  # config/sp500_snapshot_2026-10-01.csv (Wikipedia), one per CIK, seed 42:
+  #   python -m src.sample_companies --n 40 --seed 42 --snapshot config/sp500_snapshot_2026-10-01.csv
+  - ticker: NSC
+  - ticker: BG
+  - ticker: AEP
+  - ticker: RF
+  - ticker: DPZ
+  - ticker: DD
+  - ticker: CSGP
+  - ticker: CAH
+  - ticker: REG
+  - ticker: BBY
+  - ticker: PCAR
+  - ticker: VLTO
+  - ticker: LRCX
+  - ticker: AWK
+  - ticker: MO
+  - ticker: HD
+  - ticker: AIZ
+  - ticker: AIG
+  - ticker: AZO
+  - ticker: CRM
+  - ticker: CVNA
+  - ticker: KEYS
+  - ticker: MRSH
+  - ticker: AES
+  - ticker: MAR
+  - ticker: COIN
+  - ticker: PRU
+  - ticker: NWS
+  - ticker: PM
+  - ticker: HBAN
+  - ticker: CRWD
+  - ticker: HUBB
+  - ticker: MNST
+  - ticker: DTE
+  - ticker: SYK
+  - ticker: UHS
+  - ticker: ABT
+  - ticker: RTX
+  - ticker: SWKS
+  - ticker: CEG

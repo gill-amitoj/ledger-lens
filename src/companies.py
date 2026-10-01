@@ -8,7 +8,8 @@ import yaml
 logger = logging.getLogger(__name__)
 
 COMPANIES_CONFIG = Path(__file__).resolve().parent.parent / "config" / "companies.yaml"
-BANK_SIC_CODES = range(6020, 6030)  # 6020-6029: commercial banks, savings institutions
+BANK_SIC_CODES = range(6020, 6030)       # 6020-6029: commercial banks, savings institutions
+INSURER_SIC_CODES = range(6300, 6400)    # 6300-6399: insurance carriers (not brokers, 6411)
 
 
 def load_company_config():
@@ -34,10 +35,12 @@ def get_cik(tickers_json, ticker):
 
 
 def company_type(submissions):
-    """'bank' for SIC codes 6020-6029, otherwise 'standard'."""
+    """'bank' for SIC 6020-6029, 'insurer' for SIC 6300-6399, otherwise 'standard'."""
     sic = submissions.get("sic")
     if sic and int(sic) in BANK_SIC_CODES:
         return "bank"
+    if sic and int(sic) in INSURER_SIC_CODES:
+        return "insurer"
     return "standard"
 
 
@@ -123,4 +126,24 @@ def find_last_n_10ks(submissions, facts, n, fetch_extra_file):
     found = last_n_10ks(filings, n)
     if len(found) < n:
         logger.warning("Only %d of %d 10-Ks found", len(found), n)
-    return found
+    return fix_fiscal_year_labels(found)
+
+
+def fix_fiscal_year_labels(filings):
+    """Keep the company's own fiscal-year labels unless they are broken.
+
+    The label comes from the company's own tag (dei:DocumentFiscalYearFocus, copied by
+    SEC into 'fy'). Some companies tag it wrong: Salesforce tagged two different 10-Ks
+    as 2025; CrowdStrike's labels skip 2025. If labels (newest first) are not one year
+    apart, relabel this company's 10-Ks by the calendar year each period ENDS, and keep
+    the original in 'fy_label_original' so it stays auditable.
+    """
+    labels = [f["fiscal_year"] for f in filings]
+    consistent = all(labels[i] - labels[i + 1] == 1 for i in range(len(labels) - 1))
+    if consistent:
+        return filings
+    logger.warning("Inconsistent fiscal-year labels %s; relabeling by period-end year", labels)
+    for f in filings:
+        f["fy_label_original"] = f["fiscal_year"]
+        f["fiscal_year"] = int(str(f["report_date"])[:4])
+    return filings

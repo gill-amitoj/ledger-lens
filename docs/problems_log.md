@@ -35,8 +35,18 @@
 ## 2026-09-29 — Equity derivation treats NCI = 0 as "NCI present" (found by the document check)
 - **What:** `derivations.derive_equity` only fills stockholders_equity from total_equity when NO MinorityInterest fact exists. CAT tagged MinorityInterest = 0 for 2025-12-31, so the pipeline left CAT FY2025 stockholders_equity MISSING although parent equity = total equity = 21,318M. For FY2024/2023 CAT's NCI was 3M / 9M; parent equity (total − NCI) isn't printed and isn't computed by the pipeline.
 - **Impact:** 3 MISSING values that could be filled (1 by treating NCI = 0 as no NCI, 2 by computing total − NCI).
-- **Status:** NOT fixed. Decide whether to fix (it's a real logic gap, found after seeing check results, so any fix must be disclosed as such).
+- **Status:** PARTLY FIXED (after seeing the check results, disclosed): NCI reported as exactly 0 now counts as no NCI, so CAT FY2025 stockholders_equity = 21,318M (derived), matching the balance sheet. Test `test_nci_reported_as_zero_counts_as_no_nci`. CAT FY2024/2023 (NCI 3M / 9M) stay MISSING: computing total − NCI would be a new derivation rule, not decided.
 
 ## 2026-09-29 — WMT gross profit printed only in MD&A
 - **What:** Walmart prints gross profit in MD&A ("Consolidated Results of Operations") but doesn't tag GrossProfit in XBRL. The pipeline (tag-based) reports MISSING for all 3 years.
 - **Status:** by design (decision: gross profit is not derived). Counted as a coverage gap.
+
+## 2026-10-01 — Findings from the 50-company expansion (status updated after the fixes, see decisions.md)
+1. **Rounded narrative facts (CoStar cash FY2024/2023): 2 pipeline errors. FY2024 FIXED; FY2023 NOT fixable (no precise value in SEC data, both 10-Ks carry the rounded fact).** The 10-K tags cash twice: "4,681.0" (balance sheet) and "$4.7 billion" (narrative, decimals=-8). SEC companyfacts keeps one fact per filing/period and kept the rounded one. Off by 19M / 16M (~0.4%).
+2. **Derived liabilities include mezzanine equity (Bunge): 3 small pipeline errors. FIXED.** Bunge's total is "Total liabilities, redeemable noncontrolling interest and equity", so L&E − equity includes redeemable NCI (1M, 4M, 53M).
+3. **Balance check ignores mezzanine equity (Prudential): 2 false check failures. FIXED.** Assets = liabilities + mezzanine (redeemable NCI 2,794M / 1,939M) + equity; the check omits the middle term.
+4. **Restatement check has no tolerance: ~23 false flags (AEP 11, CoStar 12). FIXED ($0.5M tolerance).** Own 10-K reports e.g. 2,967.1M, later 10-Ks round to 2,967M. Real recasts (DuPont, News Corp, AIG, Coinbase, Hubbell, CrowdStrike, Prudential) are correctly flagged.
+5. **Gross-profit identity doesn't fit companies with excise taxes (Altria): 3 false check failures. FIXED.** Altria subtracts excise taxes as a separate line, so revenue − cost of sales ≠ gross profit by 3-4B.
+6. **Own 10-K lacks the fact (Keysight FY2023 net income): coverage gap. FIXED by the last-resort later-filing rule (marked in the reason).** Only later 10-Ks report it (1,057M); the pipeline correctly doesn't use them for the original year.
+7. **Banks without a total-revenue tag (Regions): coverage gap, OPEN,** making the core-metrics check fail 3 times.
+8. **SEC `fy` labels wrong at the source (Salesforce, CrowdStrike):** FIXED by the label rule (see decisions.md).

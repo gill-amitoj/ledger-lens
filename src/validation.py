@@ -33,7 +33,8 @@ def skipped(check_name, values, needed):
 
 
 def check_balance_sheet(values, derived_metrics=()):
-    """total_assets = total_liabilities + total_equity (equity INCLUDING NCI), within 0.1%.
+    """total_assets = total_liabilities + mezzanine equity (if any) + total_equity (INCLUDING NCI),
+    within 0.1%.
 
     If total_liabilities was derived from LiabilitiesAndStockholdersEquity, this
     check only proves Assets = LiabilitiesAndStockholdersEquity; the message says so.
@@ -44,12 +45,14 @@ def check_balance_sheet(values, derived_metrics=()):
         return skip
 
     expected = values["total_assets"]
-    actual = values["total_liabilities"] + values["total_equity"]
+    mezzanine = values.get("mezzanine_equity") or 0   # e.g. redeemable NCI, between L and E
+    actual = values["total_liabilities"] + mezzanine + values["total_equity"]
     difference = actual - expected
     tolerance = abs(Decimal(expected)) * RELATIVE_TOLERANCE
     passed = abs(difference) <= tolerance
-    message = ("liabilities + equity match assets" if passed
-               else f"liabilities + equity differ from assets by {difference:,}")
+    parts = "liabilities + mezzanine equity + equity" if mezzanine else "liabilities + equity"
+    message = (f"{parts} match assets" if passed
+               else f"{parts} differ from assets by {difference:,}")
     if "total_liabilities" in derived_metrics:
         message += " (liabilities are derived, so this check is partly circular)"
     return make_result(name, passed, expected, actual, difference, tolerance, message,
@@ -71,6 +74,14 @@ def check_gross_profit(values):
     passed = abs(difference) <= tolerance
     message = ("revenue - cost of revenue matches gross profit" if passed
                else f"revenue - cost of revenue differs from gross profit by {difference:,}")
+
+    # Some companies subtract another cost line before gross profit (e.g. Altria's excise taxes).
+    other = values.get("other_cost_of_revenue")
+    if not passed and other:
+        with_other = actual - other
+        if abs(with_other - expected) <= tolerance:
+            actual, difference, passed = with_other, with_other - expected, True
+            message = f"revenue - cost of revenue - other cost of revenue ({other:,}) matches gross profit"
     return make_result(name, passed, expected, actual, difference, tolerance, message, inputs=needed)
 
 

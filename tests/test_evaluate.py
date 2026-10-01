@@ -163,3 +163,45 @@ def test_precision_is_none_when_nothing_approved():
     rows = [{"gt_status": "VALUE", "confidence": Decimal("0.6"), "is_correct": True}]
     point = [p for p in precision_coverage(rows) if p["threshold"] == Decimal("0.95")][0]
     assert point["answered"] == 0 and point["precision"] is None
+
+
+# --- adjudicated accuracy ---
+
+def test_wilson_interval():
+    from src.evaluate import wilson_interval
+    low, high = wilson_interval(259, 259)
+    assert round(low, 4) == 0.9854 and round(high, 4) == 1.0
+    low, high = wilson_interval(50, 100)
+    assert round(low, 3) == 0.404 and round(high, 3) == 0.596
+    assert wilson_interval(0, 0) is None
+
+
+def test_adjudicated_accuracy_counts_only_matching_confirmed_values():
+    from src.evaluate import adjudicated_accuracy
+
+    def row(metric, is_correct, value):
+        return {"gt_status": "VALUE", "pipeline_status": "SELECTED", "ticker": "AAA",
+                "fiscal_year": 2024, "metric": metric, "is_correct": is_correct,
+                "pipeline_value": value}
+
+    rows = [row("revenue", True, 100), row("cash", False, 50), row("total_assets", False, 70),
+            row("net_income", False, 10)]
+    adjudications = {
+        ("AAA", 2024, "cash"): {"verdict": "PIPELINE_CORRECT", "confirmed_value": "50"},
+        ("AAA", 2024, "total_assets"): {"verdict": "PIPELINE_CORRECT", "confirmed_value": "99"},  # stale
+    }
+    adjudications[("AAA", 2024, "net_income")] = {"verdict": "PIPELINE_ERROR", "confirmed_value": "11"}
+    correct, total, errors, fixed, unresolved, stale = adjudicated_accuracy(rows, adjudications)
+    assert (correct, total) == (2, 4)
+    assert errors == [("AAA", 2024, "net_income")] and fixed == []
+    assert stale == [("AAA", 2024, "total_assets")]
+    assert unresolved == [("AAA", 2024, "total_assets")]
+
+
+def test_fixed_pipeline_error_counts_as_correct_and_is_listed():
+    from src.evaluate import adjudicated_accuracy
+    rows = [{"gt_status": "VALUE", "pipeline_status": "SELECTED", "ticker": "AAA", "fiscal_year": 2024,
+             "metric": "cash", "is_correct": False, "pipeline_value": 4681}]
+    adjudications = {("AAA", 2024, "cash"): {"verdict": "PIPELINE_ERROR", "confirmed_value": "4681"}}
+    correct, total, errors, fixed, unresolved, stale = adjudicated_accuracy(rows, adjudications)
+    assert (correct, total, errors, fixed) == (1, 1, [], [("AAA", 2024, "cash")])

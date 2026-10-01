@@ -1,0 +1,69 @@
+ticker,fiscal_year,metric,verdict,confirmed_value,evidence
+AMZN,2023,total_liabilities,PIPELINE_CORRECT,325979000000,"No printed total-liabilities line; balance sheet: total liabilities and stockholders' equity 527,854 - total stockholders' equity 201,875 = 325,979 (millions). Parser read Rivian's summarized balance sheet (an Amazon investee)."
+JNJ,2023,cash,PIPELINE_CORRECT,21859000000,"Balance-sheet line 'Cash and cash equivalents (Notes 1 and 2)' = 21,859 (millions). Parser read a discontinued-operations note."
+JNJ,2025,cash,PIPELINE_CORRECT,19709000000,"Balance-sheet line 'Cash and cash equivalents (Notes 1 and 2)' = 19,709 (millions). Parser read an acquisition purchase-price allocation ($0.2 billion)."
+JPM,2023,total_liabilities,PIPELINE_CORRECT,3547515000000,"Consolidated balance sheets, 'Total liabilities(a)' = 3,547,515 (millions). Parser read the consolidated-VIEs note."
+JPM,2024,total_liabilities,PIPELINE_CORRECT,3658056000000,"Consolidated balance sheets, 'Total liabilities(a)' = 3,658,056 (millions). Parser read the consolidated-VIEs note."
+JPM,2025,total_liabilities,PIPELINE_CORRECT,4062462000000,"Consolidated balance sheets, 'Total liabilities(a)' = 4,062,462 (millions). Parser read the consolidated-VIEs note."
+JPM,2023,stockholders_equity,PIPELINE_CORRECT,327878000000,"'Total stockholders' equity' = 327,878 (millions) in the consolidated financial highlights and capital tables. Parser read capital allocated to business lines (common equity only)."
+JPM,2024,stockholders_equity,PIPELINE_CORRECT,344758000000,"'Total stockholders' equity' = 344,758 (millions) in the consolidated financial highlights and capital tables. Parser read capital allocated to business lines (common equity only)."
+JPM,2025,stockholders_equity,PIPELINE_CORRECT,362438000000,"'Total stockholders' equity' = 362,438 (millions) in the consolidated financial highlights and capital tables. Parser read capital allocated to business lines (common equity only)."
+KO,2023,total_liabilities,PIPELINE_CORRECT,70223000000,"No printed total-liabilities line; balance sheet: total liabilities and equity 97,703 - total equity 27,480 = 70,223 (millions). Parser read a hedging-derivatives note."
+KO,2024,total_liabilities,PIPELINE_CORRECT,74177000000,"No printed total-liabilities line; balance sheet: total liabilities and equity 100,549 - total equity 26,372 = 74,177 (millions). Parser read a hedging-derivatives note."
+KO,2025,total_liabilities,PIPELINE_CORRECT,70541000000,"No printed total-liabilities line; balance sheet: total liabilities and equity 104,816 - total equity 34,275 = 70,541 (millions). Parser read a hedging-derivatives note."
+AEP,2025,net_income,PIPELINE_CORRECT,3580000000,"Pipeline = 'Earnings attributable to AEP common shareholders' (attributable to parent, per definition). Parser read 'Net Income' including noncontrolling interest."
+AEP,2024,net_income,PIPELINE_CORRECT,2967100000,"Pipeline = 'Earnings attributable to AEP common shareholders' (attributable to parent, per definition). Parser read 'Net Income' including noncontrolling interest."
+AEP,2023,net_income,PIPELINE_CORRECT,2208100000,"Pipeline = 'Earnings attributable to AEP common shareholders' (attributable to parent, per definition). Parser read 'Net Income' including noncontrolling interest."
+AES,2025,cost_of_revenue,PIPELINE_CORRECT,10022000000,Same magnitude: AES prints 'Total cost of sales' in parentheses (negative); XBRL stores costs as positive. Parser kept the sign.
+AES,2024,cost_of_revenue,PIPELINE_CORRECT,9964000000,Same magnitude: AES prints 'Total cost of sales' in parentheses (negative); XBRL stores costs as positive. Parser kept the sign.
+AES,2023,cost_of_revenue,PIPELINE_CORRECT,10164000000,Same magnitude: AES prints 'Total cost of sales' in parentheses (negative); XBRL stores costs as positive. Parser kept the sign.
+AIG,2024,net_income,PIPELINE_CORRECT,-1404000000,Pipeline = 'Net income (loss) attributable to AIG'. Parser read 'attributable to AIG common shareholders' (after preferred dividends).
+AIG,2023,net_income,PIPELINE_CORRECT,3643000000,Pipeline = 'Net income (loss) attributable to AIG'. Parser read 'attributable to AIG common shareholders' (after preferred dividends).
+BG,2025,revenue,PIPELINE_CORRECT,70329000000,Pipeline = consolidated 'Net sales' on the income statement. Parser read one segment's net sales.
+BG,2024,revenue,PIPELINE_CORRECT,53108000000,Pipeline = consolidated 'Net sales' on the income statement. Parser read one segment's net sales.
+BG,2023,revenue,PIPELINE_CORRECT,59540000000,Pipeline = consolidated 'Net sales' on the income statement. Parser read one segment's net sales.
+BG,2025,cost_of_revenue,PIPELINE_CORRECT,66920000000,Pipeline = consolidated 'Cost of goods sold' (printed in parentheses). Parser read one segment's cost of goods sold.
+BG,2024,cost_of_revenue,PIPELINE_CORRECT,49715000000,Pipeline = consolidated 'Cost of goods sold' (printed in parentheses). Parser read one segment's cost of goods sold.
+BG,2023,cost_of_revenue,PIPELINE_CORRECT,54695000000,Pipeline = consolidated 'Cost of goods sold' (printed in parentheses). Parser read one segment's cost of goods sold.
+BG,2024,gross_profit,PIPELINE_CORRECT,3393000000,Pipeline = consolidated 'Gross profit'. Parser read one segment's gross profit.
+BG,2023,gross_profit,PIPELINE_CORRECT,4845000000,Pipeline = consolidated 'Gross profit'. Parser read one segment's gross profit.
+CAH,2026,total_liabilities,PIPELINE_CORRECT,60023000000,"Derived: printed 'Total liabilities and shareholders' deficit' minus total equity (negative, a deficit). Parser read a small note table."
+CAH,2025,total_liabilities,PIPELINE_CORRECT,55756000000,"Derived: printed 'Total liabilities and shareholders' deficit' minus total equity (negative, a deficit). Parser read a small note table."
+CAH,2024,total_liabilities,PIPELINE_CORRECT,48333000000,"Derived: printed 'Total liabilities and shareholders' deficit' minus total equity (negative, a deficit). Parser read a small note table."
+CEG,2025,total_liabilities,PIPELINE_CORRECT,42396000000,Pipeline = 'Total liabilities(a)' on the consolidated balance sheet. Parser read a VIE note ('do not have recourse to our general credit').
+CEG,2024,total_liabilities,PIPELINE_CORRECT,39387000000,Pipeline = 'Total liabilities(a)' on the consolidated balance sheet. Parser read a VIE note ('do not have recourse to our general credit').
+COIN,2024,net_income,PIPELINE_CORRECT,2579066000,Pipeline = 'Net income' on the income statement (in thousands). Parser read the EPS note line 'attributable to common stockholders'.
+COIN,2023,net_income,PIPELINE_CORRECT,94871000,Pipeline = 'Net income' on the income statement (in thousands). Parser read the EPS note line 'attributable to common stockholders'.
+CVNA,2025,stockholders_equity,PIPELINE_CORRECT,3441000000,Pipeline = 'Total stockholders' equity attributable to Carvana Co.' (parent only). Parser read total stockholders' equity INCLUDING noncontrolling interests.
+DD,2024,net_income,PIPELINE_CORRECT,703000000,Pipeline = 'Net income available for DuPont common stockholders'. Parser read 'Net income' including noncontrolling interests.
+DD,2023,net_income,PIPELINE_CORRECT,423000000,Pipeline = 'Net income available for DuPont common stockholders'. Parser read 'Net income' including noncontrolling interests.
+DTE,2025,operating_income,PIPELINE_CORRECT,2374000000,Pipeline = consolidated 'Operating Income'. Parser read the DTE Electric segment's operating income.
+DTE,2024,operating_income,PIPELINE_CORRECT,2091000000,Pipeline = consolidated 'Operating Income'. Parser read the DTE Electric segment's operating income.
+DTE,2023,operating_income,PIPELINE_CORRECT,2243000000,Pipeline = consolidated 'Operating Income'. Parser read the DTE Electric segment's operating income.
+KEYS,2025,revenue,PIPELINE_CORRECT,5375000000,Pipeline = consolidated 'Total revenue'. Parser read one segment's total revenue.
+KEYS,2024,revenue,PIPELINE_CORRECT,4979000000,Pipeline = consolidated 'Total revenue'. Parser read one segment's total revenue.
+KEYS,2023,revenue,PIPELINE_CORRECT,5464000000,Pipeline = consolidated 'Total revenue'. Parser read one segment's total revenue.
+LRCX,2024,cost_of_revenue,PIPELINE_CORRECT,7852595000,Pipeline = 'Total cost of goods sold' (in thousands). Parser read the 'Cost of goods sold' sub-line above it.
+MO,2025,cost_of_revenue,PIPELINE_CORRECT,5597000000,Pipeline = 'Cost of sales' on the income statement. Parser read a footnoted special-items table.
+PCAR,2025,revenue,PIPELINE_CORRECT,28444800000,"Pipeline = consolidated total revenues (printed, e.g. 28,444.8 for 2025). Parser read the Financial Services segment's 'Revenues'."
+PCAR,2024,revenue,PIPELINE_CORRECT,33663800000,"Pipeline = consolidated total revenues (printed, e.g. 28,444.8 for 2025). Parser read the Financial Services segment's 'Revenues'."
+PCAR,2023,revenue,PIPELINE_CORRECT,35127400000,"Pipeline = consolidated total revenues (printed, e.g. 28,444.8 for 2025). Parser read the Financial Services segment's 'Revenues'."
+PM,2024,cost_of_revenue,PIPELINE_CORRECT,13329000000,Pipeline = 'Cost of sales (Notes 4 & 5)' on the income statement. Parser read an unrelated table showing 0.
+PM,2023,cost_of_revenue,PIPELINE_CORRECT,12893000000,Pipeline = 'Cost of sales (Notes 4 & 5)' on the income statement. Parser read an unrelated table showing 0.
+PRU,2024,revenue,PIPELINE_CORRECT,70405000000,Pipeline = consolidated 'Total revenues'. Parser read one segment's total revenues.
+PRU,2023,revenue,PIPELINE_CORRECT,53979000000,Pipeline = consolidated 'Total revenues'. Parser read one segment's total revenues.
+REG,2025,net_income,PIPELINE_CORRECT,527460000,Pipeline = 'Net income attributable to the Company' (in thousands). Parser read 'attributable to common shareholders' (after preferred dividends).
+REG,2024,net_income,PIPELINE_CORRECT,400388000,Pipeline = 'Net income attributable to the Company' (in thousands). Parser read 'attributable to common shareholders' (after preferred dividends).
+REG,2023,net_income,PIPELINE_CORRECT,364557000,Pipeline = 'Net income attributable to the Company' (in thousands). Parser read 'attributable to common shareholders' (after preferred dividends).
+UHS,2023,revenue,PIPELINE_CORRECT,14281976000,Pipeline = 'Net revenues' on the income statement (in thousands). Parser read a small note table.
+VLTO,2025,cost_of_revenue,PIPELINE_CORRECT,2204000000,Same magnitude: Veralto prints 'Cost of sales' in parentheses (negative). Parser kept the sign.
+VLTO,2024,cost_of_revenue,PIPELINE_CORRECT,2088000000,Same magnitude: Veralto prints 'Cost of sales' in parentheses (negative). Parser kept the sign.
+VLTO,2023,cost_of_revenue,PIPELINE_CORRECT,2120000000,Same magnitude: Veralto prints 'Cost of sales' in parentheses (negative). Parser kept the sign.
+VLTO,2025,operating_income,PIPELINE_CORRECT,1277000000,Pipeline = consolidated 'Operating profit'. Parser read the Water Quality segment's operating profit.
+VLTO,2024,operating_income,PIPELINE_CORRECT,1208000000,Pipeline = consolidated 'Operating profit'. Parser read the Water Quality segment's operating profit.
+VLTO,2023,operating_income,PIPELINE_CORRECT,1140000000,Pipeline = consolidated 'Operating profit'. Parser read the Water Quality segment's operating profit.
+CSGP,2024,cash,PIPELINE_ERROR,4681000000,"PIPELINE ERROR (precision): the FY2024 10-K tags cash twice, '4,681.0' on the balance sheet and '$4.7 billion' in narrative text (decimals=-8); SEC companyfacts kept the rounded one. Balance sheet prints 4,681.0M."
+CSGP,2023,cash,PIPELINE_ERROR,5215900000,"PIPELINE ERROR (precision): same rounded-narrative-fact problem; the balance sheet prints 5,215.9M, the selected fact is 5,200M."
+BG,2025,total_liabilities,PIPELINE_ERROR,27106000000,"PIPELINE ERROR (derivation): Bunge's total is 'Total liabilities, redeemable noncontrolling interest and equity', so the derived liabilities include redeemable NCI (mezzanine) of 53M."
+BG,2024,total_liabilities,PIPELINE_ERROR,13950000000,PIPELINE ERROR (derivation): derived liabilities include redeemable NCI (mezzanine) of 4M.
+BG,2023,total_liabilities,PIPELINE_ERROR,13557000000,PIPELINE ERROR (derivation): derived liabilities include redeemable NCI (mezzanine) of 1M.

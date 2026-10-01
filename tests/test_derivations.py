@@ -77,3 +77,24 @@ def test_reported_liabilities_are_not_overwritten():
     apply_derivations(year, helpers_with(liabilities_and_equity=1000))
     assert year["total_liabilities"]["value"] == 555
     assert year["total_liabilities"]["is_derived"] is False
+
+
+def test_nci_reported_as_zero_counts_as_no_nci():
+    # Like CAT FY2025: NCI tagged as 0, so parent equity = total equity.
+    year = year_with(selected(600), selected(400), missing())
+    helpers = helpers_with()
+    helpers["noncontrolling_interest"] = selected(0)
+    apply_derivations(year, helpers)
+    assert year["stockholders_equity"]["status"] == SELECTED
+    assert year["stockholders_equity"]["value"] == 400
+    assert year["stockholders_equity"]["is_derived"] is True
+
+
+def test_derived_liabilities_exclude_mezzanine_equity():
+    # Like Bunge: total "liabilities, redeemable NCI and equity" 1000, equity 400, redeemable NCI 53.
+    year = year_with(missing(), selected(400), selected(400))
+    helpers = helpers_with(liabilities_and_equity=1000)
+    helpers["mezzanine_equity"] = selected(53)
+    apply_derivations(year, helpers)
+    assert year["total_liabilities"]["value"] == 547
+    assert "mezzanine" in year["total_liabilities"]["selection_reason"]

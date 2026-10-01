@@ -81,8 +81,10 @@ Endpoints:
 (the `fy` of the 10-K whose `reportDate` equals the period end). Always also store
 `period_start` and `period_end` so the label can be audited.
 
-## Initial scope (do NOT expand without my approval)
-Companies (10): AAPL, MSFT, AMZN, WMT, NVDA, JPM, JNJ, XOM, CAT, KO
+## Scope (do NOT expand without my approval)
+Companies (50, approved 2026-10-01): the original 10 (AAPL, MSFT, AMZN, WMT, NVDA, JPM, JNJ,
+XOM, CAT, KO) + 40 drawn at random (seed 42) from the S&P 500 snapshot
+`config/sp500_snapshot_2026-10-01.csv`; full list in `config/companies.yaml`.
 Fiscal years: last 3 completed fiscal years per company
 Metrics (10): revenue, cost_of_revenue, gross_profit, operating_income, net_income,
 total_assets, total_liabilities, total_equity (incl. NCI), stockholders_equity (parent),
@@ -142,4 +144,4 @@ UNCLASSIFIED (wrong, but no clear automatic cause; review by hand)
 9. README with real results and limitations
 Later (only if 0-9 are done): more companies/metrics, dashboard.
 
-Current stage: 8
+Current stage: 9 done (README written 2026-10-01, after expanding to 50 companies). Next: "Later" items only with my approval.

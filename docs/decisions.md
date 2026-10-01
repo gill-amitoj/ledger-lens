@@ -266,3 +266,42 @@ Format: date — decision. Alternatives. Reason.
 - **Decision:** `requirements.txt` pins the versions installed in `.venv` (requests 2.34.2, psycopg[binary] 3.3.6, python-dotenv 1.2.3, PyYAML 6.0.3, pandas 3.0.6, pytest 9.1.1, matplotlib 3.11.2). Verified with a fresh venv: installs cleanly and all tests pass.
 - **Alternatives:** unpinned.
 - **Reason:** reproducibility: a later release (e.g. pandas) could change behaviour or break the code.
+
+## 2026-09-29 — Fix: noncontrolling interest reported as 0 counts as "no NCI" (fixed AFTER seeing check results)
+- **Decision:** `derive_equity` fills stockholders_equity from total_equity (and vice versa) when NCI is not reported OR reported as exactly 0.
+- **Alternatives:** leave the original rule; also compute parent equity = total − NCI when NCI > 0.
+- **Reason:** NCI = 0 means there is no NCI, so the two equities are equal; the old rule was a logic bug (CAT FY2025). Disclosure: found by the machine-read check and fixed after seeing its results. Only CAT FY2025 changed (MISSING → 21,318M, now agreeing with the balance sheet). The total − NCI rule was not added (new rule, not decided).
+
+## 2026-09-29 — Adjudicated accuracy (no confidence interval)
+- **Decision:** `data/document_check_adjudication.csv` records each resolved disagreement (verdict, the value confirmed on the statement, evidence). `evaluate --source machine` reports raw agreement AND adjudicated accuracy: a value counts as correct if the checker agreed, or an adjudication says PIPELINE_CORRECT and the pipeline value still equals the confirmed value (stale verdicts stop counting automatically). Result: 259/259; of the 12 disagreements, all were parser errors.
+- **Alternatives:** report only raw agreement (understates the pipeline: most disagreements were the checker's errors); add a Wilson 95% confidence interval (first version did: 98.5%-100%).
+- **Reason / correction:** the confidence interval was removed after review. It assumes a random sample of independent values checked against ground truth, and this is none of those: the 259 are the values the parser could locate (likely the easier ones), they cluster in 30 filings, and 247 count as correct only because two readings of the same filing agreed. Also, 4 of the 259 (AMZN, KO derived liabilities) aren't printed; they were confirmed with the same subtraction the pipeline uses (a check of the inputs, not an independent match). Wilson interval code kept for a future random, hand-labeled sample.
+
+## 2026-10-01 — Expand to 50 companies BEFORE the README (overrides "only if 0-9 are done")
+- **Decision:** add 40 companies drawn at random from the S&P 500 (Wikipedia list, snapshot `config/sp500_snapshot_2026-10-01.csv`, one share class per CIK, seed 42; `python -m src.sample_companies --n 40 --seed 42 --snapshot ...`). Original 10 kept.
+- **Alternatives:** README first; 25 or 100 companies; hand-picked by sector.
+- **Reason:** with 10 companies the pipeline made no errors, so the confidence score couldn't be tested. A random sample avoids cherry-picking easy companies. Wikipedia is not an official S&P file; the dated snapshot makes the sample reproducible.
+
+## 2026-10-01 — Fiscal-year label: company tag, fixed only when inconsistent
+- **Decision:** keep the company's own fiscal-year label (SEC `fy` = the company's `dei:DocumentFiscalYearFocus`). If a company's last 3 labels are not exactly one year apart (duplicate or skipped), relabel that company's 10-Ks by the calendar year the period ends, keep the original in `fy_label_original`, and say so in every selection reason.
+- **Alternatives:** always period-end year (breaks Home Depot's own convention: it calls the year ending Feb 1, 2026 "fiscal 2025"); key everything by period end.
+- **Reason:** Salesforce tagged two different 10-Ks as 2025; CrowdStrike's labels go 2026, 2024, 2023. Both relabeled to 2026/2025/2024. No original-10 company affected.
+
+## 2026-10-01 — Insurers: cost of revenue, gross profit, operating income NOT_APPLICABLE
+- **Decision:** company type `insurer` = SIC 6300-6399 (carriers). Same not-applicable metrics as banks. Brokers (SIC 6411, e.g. Marsh McLennan) stay `standard`.
+- **Alternatives:** MISSING.
+- **Reason:** these concepts don't exist in an insurer's income statement (AIG, Prudential, Assurant).
+
+## 2026-10-01 — Two more total-revenue tags (lowest priority)
+- **Decision:** append `RevenueFromContractWithCustomerIncludingAssessedTax` (CrowdStrike) and `RegulatedAndUnregulatedOperatingRevenue` (DTE, a utility) to the revenue list.
+- **Alternatives:** leave those revenues MISSING.
+- **Reason:** both are total-revenue tags; lowest priority, so no effect on the other companies. Rejected as substitutes (different concepts): pre-tax income for operating income; cash incl. restricted cash for cash.
+
+## 2026-10-01 — Fixes for the 50-company findings (made AFTER seeing results; disclosed)
+The user delegated these choices ("do everything"); each took the recommended option. Results are reported both as found and after the fixes.
+- **Restatement tolerance:** a later 10-K value counts as a possible restatement only if it differs by more than $0.5M (half a printed $1M). Removed the rounding-only false flags (AEP, CoStar): 59 → 36 flags. Alternative: no tolerance (old behaviour).
+- **Mezzanine equity:** new helper tags (TemporaryEquity... / RedeemableNoncontrollingInterestEquityCarryingAmount). Derived liabilities = L&E − equity − mezzanine; balance check = liabilities + mezzanine + equity. Fixed Bunge's 3 derived-liability errors and Prudential's 2 false check failures. Alternative: leave as documented limitation.
+- **Rounded narrative facts:** if the selected value is ≥ $1B and an exact multiple of $100M, and other filings report a precise value for the same tag and period within that rounding, use the precise value (`precision_corrected`, −0.1 confidence). The $1B floor was added after the first version wrongly "corrected" a genuine $100M value in a test (it would have swapped in a restated value). Fixed CoStar FY2024 cash; CoStar FY2023 cash can't be fixed (no precise value exists in SEC's data).
+- **Later-filing fallback (last resort):** if the own 10-K has no fact and nothing can be derived, use the earliest later 10-K's value for that period (`from_later_filing`, −0.1 confidence). Runs AFTER derivations: the first version ran before them and replaced CoStar's exact derived equity with a rounded later value (caught by the document check). Fills 4 values (KEYS FY2023 net income, CVNA FY2023 operating income, PCAR FY2023 cost of revenue, REG FY2023 operating income). Alternative: keep MISSING (strict "own 10-K" rule).
+- **Gross-profit check with another cost line:** passes if revenue − cost of revenue = gross profit, or if it matches after also subtracting `OtherCostOfOperatingRevenue` / `ExciseAndSalesTaxes` (Altria's excise taxes). Removed Altria's 3 false failures.
+- **Two confidence penalties added** for the new flags (precision_corrected, from_later_filing). The original 5 penalties are unchanged.

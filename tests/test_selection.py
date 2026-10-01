@@ -77,14 +77,14 @@ def test_falls_back_to_second_tag(facts, filings):
 
 
 def test_prefers_own_10k_and_flags_restatement(facts, filings):
-    # FY2023 net income: own 10-K says 100, 10-K/A says 105, FY2024 10-K says 110.
+    # FY2023 net income: own 10-K says 100M, 10-K/A says 105M, FY2024 10-K says 110M.
     candidates = list_candidates(facts, filings[2023], "net_income", NET_INCOME)
     reasons = {c["value"]: c["rejected_reason"] for c in candidates}
-    assert reasons == {100: None, 105: AMENDMENT, 110: LATER_FILING}
+    assert reasons == {100_000_000: None, 105_000_000: AMENDMENT, 110_000_000: LATER_FILING}
 
     result = select(candidates, NET_INCOME["tags"])
     assert result["status"] == SELECTED
-    assert result["value"] == 100
+    assert result["value"] == 100_000_000
     assert result["possible_restatement"] is True
     assert "POSSIBLE RESTATEMENT" in result["selection_reason"]
 
@@ -196,3 +196,79 @@ def test_status_cell_one_letter_per_year_newest_first():
         {"fiscal_year": 2024, "status": "SELECTED", "is_derived": True},
     ]
     assert status_cell(results) == "SDM"
+
+
+def test_consistent_fiscal_year_labels_are_kept():
+    filings = [{"fiscal_year": 2025, "report_date": "2026-02-01"},   # Home Depot style
+               {"fiscal_year": 2024, "report_date": "2025-02-02"},
+               {"fiscal_year": 2023, "report_date": "2024-01-28"}]
+    fixed = companies.fix_fiscal_year_labels(filings)
+    assert [f["fiscal_year"] for f in fixed] == [2025, 2024, 2023]
+    assert all("fy_label_original" not in f for f in fixed)
+
+
+def test_duplicate_fiscal_year_labels_are_relabeled_by_period_end():
+    filings = [{"fiscal_year": 2025, "report_date": "2026-01-31"},   # Salesforce style
+               {"fiscal_year": 2025, "report_date": "2025-01-31"},
+               {"fiscal_year": 2024, "report_date": "2024-01-31"}]
+    fixed = companies.fix_fiscal_year_labels(filings)
+    assert [f["fiscal_year"] for f in fixed] == [2026, 2025, 2024]
+    assert [f["fy_label_original"] for f in fixed] == [2025, 2025, 2024]
+
+
+def test_skipped_fiscal_year_labels_are_relabeled_by_period_end():
+    filings = [{"fiscal_year": 2026, "report_date": "2026-01-31"},   # CrowdStrike style
+               {"fiscal_year": 2024, "report_date": "2025-01-31"},
+               {"fiscal_year": 2023, "report_date": "2024-01-31"}]
+    assert [f["fiscal_year"] for f in companies.fix_fiscal_year_labels(filings)] == [2026, 2025, 2024]
+
+
+def test_company_type_insurer_by_sic_code():
+    assert companies.company_type({"sic": "6331"}) == "insurer"
+    assert companies.company_type({"sic": "6411"}) == "standard"   # insurance broker
+
+
+def _facts(tag, rows):
+    return {"facts": {"us-gaap": {tag: {"units": {"USD": rows}}}}}
+
+
+def _row(val, accn, form, filed):
+    return {"end": "2024-12-31", "val": val, "accn": accn, "fy": 2024, "form": form, "filed": filed}
+
+
+def test_rounded_billion_fact_is_replaced_by_precise_value():
+    # Like CoStar: own 10-K kept "$4.7 billion"; 10-Qs and the next 10-K report 4,681M.
+    filing = {"accession_number": "own", "report_date": "2024-12-31"}
+    config = {"type": "instant", "tags": ["Cash"]}
+    facts = _facts("Cash", [_row(4_700_000_000, "own", "10-K", "2025-02-01"),
+                            _row(4_681_000_000, "q1", "10-Q", "2025-05-01"),
+                            _row(4_681_000_000, "later", "10-K", "2026-02-01")])
+    result = select(list_candidates(facts, filing, "cash", config), config["tags"])
+    assert result["value"] == 4_681_000_000
+    assert result["precision_corrected"] is True
+    assert result["possible_restatement"] is False
+
+
+def test_rounding_only_difference_is_not_a_restatement():
+    filing = {"accession_number": "own", "report_date": "2024-12-31"}
+    config = {"type": "instant", "tags": ["Cash"]}
+    facts = _facts("Cash", [_row(2_967_100_000, "own", "10-K", "2025-02-01"),
+                            _row(2_967_000_000, "later", "10-K", "2026-02-01")])
+    result = select(list_candidates(facts, filing, "cash", config), config["tags"])
+    assert result["value"] == 2_967_100_000
+    assert result["possible_restatement"] is False
+
+
+def test_value_from_later_filing_when_own_10k_lacks_it():
+    # Like Keysight FY2023 net income: only later 10-Ks report the period.
+    filing = {"accession_number": "own", "report_date": "2024-12-31"}
+    config = {"type": "instant", "tags": ["Cash"]}
+    facts = _facts("Cash", [_row(1_057_000_000, "later2", "10-K", "2026-02-01"),
+                            _row(1_057_000_000, "later1", "10-K", "2025-12-01")])
+    from src.selection import select_from_later_filing
+    candidates = list_candidates(facts, filing, "cash", config)
+    assert select(candidates, config["tags"])["status"] == MISSING   # select() alone never uses later filings
+    result = select_from_later_filing(candidates, config["tags"])
+    assert result["status"] == SELECTED
+    assert result["from_later_filing"] is True
+    assert result["accession_number"] == "later1"   # the earliest later filing
